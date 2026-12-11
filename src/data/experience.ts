@@ -30,7 +30,7 @@ export const experience: ExperienceItem[] = [
     text: 'Taught Python fundamentals as well as NumPy, pandas and scikit-learn.',
   },
   {
-    period: '03/2025 – 09/2025',
+    period: '04/2025 – 09/2025',
     role: 'Working Student, System Engineering',
     org: 'Inova Semiconductors, Munich',
     kind: 'work',
