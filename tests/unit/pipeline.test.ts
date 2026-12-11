@@ -51,9 +51,12 @@ describe('buildPipeline', () => {
   it('draws every edge without crossings for the real data', () => {
     const { nodes, edges } = buildPipeline(input(published));
     const y = (id: string) => nodes.find((n) => n.id === id)!.y;
+    const linked = (from: string, to: string) => edges.some((e) => e.from === from && e.to === to);
     for (const a of edges) {
       for (const b of edges) {
-        // Two edges cross if their ends swap order between the columns.
+        // Two tools that both feed the same two pieces of work must cross once; that is fine.
+        if (linked(a.from, b.to) && linked(b.from, a.to)) continue;
+        // Otherwise two edges cross if their ends swap order between the columns.
         expect((y(a.from) - y(b.from)) * (y(a.to) - y(b.to)), `${a.from}→${a.to} × ${b.from}→${b.to}`).toBeGreaterThanOrEqual(0);
       }
     }

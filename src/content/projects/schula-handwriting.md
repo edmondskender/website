@@ -3,7 +3,7 @@ title: Schula – Detecting Crossed-out Words in Handwriting
 org: OTH Regensburg, team project
 period: '2025'
 summary: YOLO-based detection of crossed-out words in handwritten exam answers, placed before OCR in a pipeline that matches answers to a marking scheme.
-tags: [YOLO, data annotation, OCR, computer vision, LLMs]
+tags: [YOLO, OpenCV, data annotation, OCR, LLMs]
 filter: computer vision
 featured: true
 order: 4
@@ -33,4 +33,4 @@ Removing strike-throughs before recognition clearly improved OCR accuracy. The m
 
 ## Stack
 
-My part: Python, YOLO, data annotation. The wider framework adds OCR, LLM APIs with Pydantic and Streamlit.
+My part: Python, YOLO, OpenCV, data annotation. The wider framework adds OCR, LLM APIs with Pydantic and Streamlit.
