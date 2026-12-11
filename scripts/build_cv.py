@@ -1,6 +1,9 @@
-"""Build the public CV (public/cv-edmond-skender.pdf) from the content below.
+"""Build the CV from the content below, in English or German.
 
-Usage: .venv/bin/python -I scripts/build_cv.py [out.pdf] [--contact "line"]
+Usage: .venv/bin/python -I scripts/build_cv.py [out.pdf] [--lang de] [--contact "line"]
+
+English (default) goes to public/cv-edmond-skender.pdf, the file the website
+offers. German goes to the git-ignored referenzen/cv_edmond_skender_de.pdf.
 
 The content mirrors the website (src/data/*.ts and src/content/projects) and
 is the single source of the CV. The public header carries only city, e-mail
@@ -141,6 +144,137 @@ SKILLS = [
     ("Languages", "German (native), English (very good), Albanian (good)"),
 ]
 
+EXPERIENCE_DE = [
+    (
+        "seit 10/2026",
+        "Werkstudent Data Science",
+        "Witt Gruppe, Weiden",
+        [
+            "Gruppierung von Kundenservice-E-Mails nach ihrem Anliegen, um Kundenprobleme und Trends früh zu erkennen.",
+            "Bereinigung der E-Mails und Maskierung personenbezogener Daten; Zusammenfassung jeder E-Mail mit einem "
+            "OpenAI-Modell über die Azure-API des Unternehmens und Embedding der Zusammenfassungen, im Vergleich von "
+            "Azure- und lokalen Sentence-Transformers-Modellen.",
+            "Clustering mit BERTopic, UMAP und HDBSCAN in grober, mittlerer und feiner Granularität sowie Bewertung der "
+            "Cluster-Stabilität über die Hierarchie; wöchentliche Präsentation der Ergebnisse im Kundenservice.",
+        ],
+    ),
+    (
+        "03/2026 – 08/2026",
+        "Tutor Programmierung mit Python",
+        "OTH Regensburg",
+        ["Vermittlung von Python-Grundlagen sowie NumPy, pandas und scikit-learn."],
+    ),
+    (
+        "04/2025 – 09/2025",
+        "Werkstudent System Engineering",
+        "Inova Semiconductors, München",
+        [
+            "System Engineering von Mikrochips mit C++ und SystemC.",
+            "Entwicklung eines Python-CLI-Tools, das Issues, Kommentare und Anhänge über die REST-APIs von Gitea nach "
+            "GitLab migriert und dank Duplikaterkennung und Upload-Cache sicher neu gestartet werden kann.",
+        ],
+    ),
+    (
+        "08/2024 – 03/2025",
+        "Praktikant Predictive Maintenance",
+        "BMW Group, Regensburg",
+        [
+            "Analyse von Wirkstrom- und Barcode-Qualitätsdaten vernetzter Förderanlagen in Splunk.",
+            "Ablösung statischer Grenzwerte durch gerätespezifische, gleitende Schwellwerte, berechnet in Splunk SPL.",
+            "Aufbau von Monitoring-Dashboards und automatisierten Alarmen, um Störungen früh zu erkennen und "
+            "Stillstandszeiten zu minimieren.",
+        ],
+    ),
+    (
+        "03/2024 – 12/2024",
+        "Studentische Hilfskraft Künstliche Intelligenz",
+        "Universitätsklinikum Regensburg",
+        [
+            "Machbarkeitsstudie zur Echtzeit-Erkennung anatomischer Strukturen für die laparoskopische Chirurgie.",
+            "Training von YOLO-Modellen auf annotierten Datensätzen und Live-Erkennung auf Videos mit CUDA und OpenCV.",
+        ],
+    ),
+]
+
+EDUCATION_DE = [
+    ("seit 10/2026", "M.Sc. Data Science", "Universität Regensburg", "Schwerpunkt: Machine Learning und Statistik."),
+    (
+        "10/2022 – 09/2026",
+        "B.Sc. Künstliche Intelligenz und Data Science",
+        "OTH Regensburg",
+        "Voraussichtliche Note: 2,0. Bachelorarbeit mit 1,3 bewertet.",
+    ),
+    ("09/2019 – 08/2022", "Allgemeine Hochschulreife (Abendgymnasium)", "Abendgymnasium Regensburg", ""),
+]
+
+PROJECTS_DE = [
+    (
+        "2026",
+        "Bachelorarbeit – Overparameterization & Generalization",
+        "OTH Regensburg · Note 1,3",
+        "Experimentelle Studie zu Modellkomplexität, Interpolation und Generalisierung: Double Descent bei "
+        "Ridgeless Regression sowie auf MNIST mit Random Fourier Features im Vergleich zu MLPs.",
+        "Python, PyTorch, NumPy, scikit-learn, pandas",
+    ),
+    (
+        "2026",
+        "CIFAR-10 – MLP vs. CNN",
+        "M.Sc.-Kurs Modern Machine Learning",
+        "Ablationsstudie von einer MLP-Baseline (51,0 %) bis zu einem kompakten, regularisierten CNN (82,6 % "
+        "Test-Accuracy): Optimierer, Tiefe, Convolutional-Blöcke, BatchNorm, Dropout und Data Augmentation, "
+        "jeweils mit drei Seeds.",
+        "JAX, Flax, Optax",
+    ),
+    (
+        "2025",
+        "Schula – Erkennung durchgestrichener Wörter in Handschrift",
+        "OTH Regensburg · Teamprojekt mit fünf Personen",
+        "Mein Teil: Annotation handschriftlicher Schülertexte und Training eines YOLO-Detektors für "
+        "durchgestrichene Wörter, der vor der OCR in einer Pipeline sitzt, die Antworten einem Erwartungshorizont "
+        "zuordnet; die OCR-Genauigkeit stieg dadurch deutlich.",
+        "Python, YOLO, OpenCV",
+    ),
+    (
+        "2024",
+        "Eigene Bildklasse und endlicher Automat in C++",
+        "github.com/edmondskender",
+        "Eine RGB-Bildklasse mit PNG-Laden und -Speichern, Pixelzugriff, manueller Speicherverwaltung sowie Copy- "
+        "und Move-Semantik; ein deterministischer endlicher Automat, der aus einer Textdatei geladen wird.",
+        "C++, png++, CMake",
+    ),
+]
+
+SKILLS_DE = [
+    ("Computer Vision", "YOLO, OpenCV, CUDA"),
+    ("Daten & klass. ML", "NumPy, scikit-learn, pandas"),
+    ("Deep Learning", "PyTorch, Flax"),
+    ("NLP", "Sentence Transformers, BERTopic, HDBSCAN"),
+    ("C++", "C++, SystemC"),
+    ("Plattformen", "Splunk, PostgreSQL"),
+    ("Sprachen", "Deutsch (Muttersprache), Englisch (sehr gut), Albanisch (gut)"),
+]
+
+CONTENT = {
+    "en": dict(
+        title="CV",
+        headings=("Experience", "Education", "Projects", "Skills"),
+        experience=EXPERIENCE,
+        education=EDUCATION,
+        projects=PROJECTS,
+        skills=SKILLS,
+        out=OUT,
+    ),
+    "de": dict(
+        title="Lebenslauf",
+        headings=("Berufserfahrung", "Ausbildung", "Projekte", "Kenntnisse"),
+        experience=EXPERIENCE_DE,
+        education=EDUCATION_DE,
+        projects=PROJECTS_DE,
+        skills=SKILLS_DE,
+        out=ROOT / "referenzen/cv_edmond_skender_de.pdf",
+    ),
+}
+
 CSS = """
 @font-face { font-family: geist; src: url(geist-400.ttf); }
 @font-face { font-family: geist; src: url(geist-600.ttf); font-weight: bold; }
@@ -189,13 +323,14 @@ def woff_to_ttf(woff: bytes) -> bytes:
     return head + directory + body
 
 
-def html() -> str:
+def html(c: dict) -> str:
     e = escape
     contact = " · ".join(f'<a href="{e(href)}">{e(t)}</a>' if href else e(t) for t, href in LINKS)
     out = [f"<h1>{e(NAME)}</h1>", f'<p class="role">{e(ROLE)}</p>', f'<p class="contact">{contact}</p>']
 
-    out.append("<h2>Experience</h2><table>")
-    for when, title, org, bullets in EXPERIENCE:
+    h_exp, h_edu, h_proj, h_skills = c["headings"]
+    out.append(f"<h2>{e(h_exp)}</h2><table>")
+    for when, title, org, bullets in c["experience"]:
         items = "".join(f"<li>{e(b)}</li>" for b in bullets)
         out.append(
             f'<tr><td class="when">{e(when)}</td><td><div class="title">{e(title)}</div>'
@@ -203,24 +338,24 @@ def html() -> str:
         )
     out.append("</table>")
 
-    out.append("<h2>Education</h2><table>")
-    for when, title, org, note in EDUCATION:
+    out.append(f"<h2>{e(h_edu)}</h2><table>")
+    for when, title, org, note in c["education"]:
         out.append(
             f'<tr><td class="when">{e(when)}</td><td><div class="title">{e(title)}</div>'
-            f'<div class="org">{e(org)}</div><div>{e(note)}</div></td></tr>'
+            f'<div class="org">{e(org)}</div>' + (f"<div>{e(note)}</div>" if note else "") + "</td></tr>"
         )
     out.append("</table>")
 
-    out.append("<h2>Projects</h2><table>")
-    for when, title, org, text, stack in PROJECTS:
+    out.append(f"<h2>{e(h_proj)}</h2><table>")
+    for when, title, org, text, stack in c["projects"]:
         out.append(
             f'<tr><td class="when">{e(when)}</td><td><div class="title">{e(title)}</div>'
             f'<div class="org">{e(org)}</div><div>{e(text)}</div><div class="stack">{e(stack)}</div></td></tr>'
         )
     out.append("</table>")
 
-    out.append("<h2>Skills</h2><table>")
-    for group, items in SKILLS:
+    out.append(f"<h2>{e(h_skills)}</h2><table>")
+    for group, items in c["skills"]:
         out.append(f'<tr><td class="when">{e(group)}</td><td>{e(items)}</td></tr>')
     out.append("</table>")
     return "<body>" + "".join(out) + "</body>"
@@ -233,7 +368,13 @@ def main() -> None:
         i = args.index("--contact")
         contact = args[i + 1]
         del args[i : i + 2]
-    out = Path(args[0]) if args else OUT
+    lang = "en"
+    if "--lang" in args:
+        i = args.index("--lang")
+        lang = args[i + 1]
+        del args[i : i + 2]
+    c = CONTENT[lang]
+    out = Path(args[0]) if args else c["out"]
     if contact:
         LINKS.insert(1, (contact, None))
 
@@ -246,12 +387,12 @@ def main() -> None:
         ]:
             (Path(tmp) / name).write_bytes(woff_to_ttf((fonts / src).read_bytes()))
 
-        story = pymupdf.Story(html(), user_css=CSS, archive=pymupdf.Archive(tmp))
+        story = pymupdf.Story(html(c), user_css=CSS, archive=pymupdf.Archive(tmp))
         page = pymupdf.paper_rect("a4")
         frame = page + (48, 46, -48, -46)
         doc = story.write_with_links(lambda n, filled: (page, frame, None))
 
-    doc.set_metadata({"title": f"{NAME} – CV", "author": NAME, "creator": "scripts/build_cv.py", "producer": ""})
+    doc.set_metadata({"title": f"{NAME} – {c['title']}", "author": NAME, "creator": "scripts/build_cv.py", "producer": ""})
     doc.save(out, garbage=4, deflate=True)
     print(f"wrote {out} ({doc.page_count} pages)")
 

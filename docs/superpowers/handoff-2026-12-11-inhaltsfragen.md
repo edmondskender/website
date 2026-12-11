@@ -65,7 +65,7 @@ Stand 2026-12-11 abends: Der öffentliche CV `public/cv-edmond-skender.pdf` wird
 npm run test:cv
 ```
 
-`test:cv` prüft, dass jeder Eintrag aus `src/data/experience.ts` im CV steht und das PDF zum Skript passt. Eine private Fassung mit weiteren Kontaktdaten nur nach `referenzen/` schreiben: `.venv/bin/python -I scripts/build_cv.py referenzen/<datei>.pdf --contact "<zeile>"`.
+Deutsche Fassung: `.venv/bin/python -I scripts/build_cv.py --lang de` (landet git-ignoriert in `referenzen/cv_edmond_skender_de.pdf`). `test:cv` prüft, dass jeder Eintrag aus `src/data/experience.ts` im CV steht und das PDF zum Skript passt. Eine private Fassung mit weiteren Kontaktdaten nur nach `referenzen/` schreiben: `.venv/bin/python -I scripts/build_cv.py referenzen/<datei>.pdf --contact "<zeile>"`.
 
 ## Prüfen und veröffentlichen
 

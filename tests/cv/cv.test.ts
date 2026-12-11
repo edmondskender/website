@@ -67,4 +67,14 @@ describe('public CV', () => {
     execFileSync('.venv/bin/python', ['-I', 'scripts/build_cv.py', tmp]);
     expect(inspect(OUT).pages).toEqual(inspect(tmp).pages);
   });
+
+  it('builds a German version with the same periods', () => {
+    const tmp = join(mkdtempSync(join(tmpdir(), 'cv-')), 'cv-de.pdf');
+    execFileSync('.venv/bin/python', ['-I', 'scripts/build_cv.py', tmp, '--lang', 'de']);
+    const cv = inspect(tmp);
+    const text = cv.pages.join('\n');
+    expect(text).toContain('Berufserfahrung');
+    for (const e of experience) expect(text, e.period).toContain(e.period.replace(/^(\S+) – present$/, 'seit $1'));
+    for (const re of privatePatterns()) expect(text, String(re)).not.toMatch(re);
+  });
 });
