@@ -6,7 +6,7 @@ export interface ExperienceItem {
   text: string;
 }
 
-/** Newest first. Source: CV (referenzen/cv_edmond_skender.pdf). */
+/** Newest first. Keep in step with the CV (scripts/build_cv.py). */
 export const experience: ExperienceItem[] = [
   {
     period: '10/2026 – present',

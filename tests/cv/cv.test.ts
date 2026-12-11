@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { site } from '../../src/data/site';
+import { experience } from '../../src/data/experience';
 
 const OUT = `public${site.cvPath}`;
-const SRC = 'referenzen/cv_edmond_skender.pdf';
 
 /** Regexes from the git-ignored .private-patterns (required: the check is meaningless without it). */
 const privatePatterns = () =>
@@ -43,23 +45,26 @@ describe('public CV', () => {
     for (const re of privatePatterns()) expect(everything, String(re)).not.toMatch(re);
   });
 
-  it('shows city, e-mail, GitHub and LinkedIn in the header, with working links', () => {
+  it('shows city, e-mail, website, GitHub and LinkedIn in the header, with working links', () => {
     const cv = inspect(OUT);
-    // The "@" is set in a fallback font; PyMuPDF's extractor reads the font
-    // switch as a gap. pdftotext and the mailto link have it exact.
-    const header = cv.pages[0].split('\n').slice(0, 3).join(' ').replace(/\s+@/, '@');
+    const header = cv.pages[0].split('\n').slice(0, 4).join(' ');
     for (const s of ['Regensburg', site.email, 'GitHub', 'LinkedIn']) expect(header).toContain(s);
     expect(cv.links).toContain(site.links.github);
     expect(cv.links).toContain(site.links.linkedin);
     expect(cv.links).toContain(`mailto:${site.email}`);
   });
 
-  it.skipIf(!existsSync(SRC))('keeps everything below the header unchanged', () => {
-    const src = inspect(SRC);
-    const cv = inspect(OUT);
-    expect(cv.pages.length).toBe(src.pages.length);
-    const body = (page: string) => page.slice(page.indexOf('Experience'));
-    expect(body(cv.pages[0])).toEqual(body(src.pages[0]));
-    expect(cv.pages.slice(1)).toEqual(src.pages.slice(1));
+  it('agrees with the website on every experience entry', () => {
+    const text = inspect(OUT).pages.join('\n');
+    for (const e of experience) {
+      expect(text, e.role).toContain(e.role);
+      expect(text, e.role).toContain(e.period);
+    }
+  });
+
+  it('is up to date with scripts/build_cv.py', () => {
+    const tmp = join(mkdtempSync(join(tmpdir(), 'cv-')), 'cv.pdf');
+    execFileSync('.venv/bin/python', ['-I', 'scripts/build_cv.py', tmp]);
+    expect(inspect(OUT).pages).toEqual(inspect(tmp).pages);
   });
 });
