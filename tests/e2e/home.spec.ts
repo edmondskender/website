@@ -67,7 +67,7 @@ test.describe('hero cloud interaction', () => {
     await page.mouse.click(target.x, target.y);
 
     await expect(page.locator('[data-filter-value="computer vision"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('li[data-filter]:visible')).toHaveCount(2);
+    await expect(page.locator('li[data-filter]:visible')).toHaveCount(3);
     await expect(page.locator('#work')).toBeInViewport();
   });
 
@@ -225,7 +225,7 @@ test.describe('without JavaScript', () => {
 
   test('shows all featured projects, hides the chips and keeps a static cloud', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('li[data-filter]:visible')).toHaveCount(5);
+    await expect(page.locator('li[data-filter]:visible')).toHaveCount(6);
     await expect(page.locator('[data-filter-bar]')).toBeHidden();
     const fallback = page.locator('[data-cloud-fallback]');
     await expect(fallback).toBeVisible();

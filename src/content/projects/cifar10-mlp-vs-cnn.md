@@ -6,8 +6,8 @@ summary: 'An ablation study on CIFAR-10 in JAX and Flax, from an MLP baseline at
 tags: [JAX, Flax, Optax, CNN, ablation study]
 filter: computer vision
 metric: 82.6% test
-featured: false
-order: 2
+featured: true
+order: 6
 ---
 
 ## Context
