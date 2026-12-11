@@ -18,11 +18,11 @@ export const MAX_PITCH = Math.PI / 3;
 /** Pointer travel (px) below which a press counts as a click, not a drag. */
 export const DRAG_THRESHOLD_PX = 5;
 /** Camera distance from the middle, in cloud units: smaller = stronger perspective. */
-export const CAMERA_DISTANCE = 3;
+export const CAMERA_DISTANCE = 4;
 /** Share of the spin velocity left after one second of coasting. */
 const FRICTION = 0.04;
 /** Largest distance of any point from the middle, so every view fits the canvas. */
-const MAX_RADIUS = 0.46;
+const MAX_RADIUS = 0.5;
 
 /** Small, fast seeded PRNG (mulberry32). Returns values in [0, 1). */
 export function mulberry32(seed: number): () => number {
@@ -39,8 +39,9 @@ export function mulberry32(seed: number): () => number {
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
- * Gaussian blobs whose centres sit spread over a sphere around the middle, so
- * clusters stay visibly apart from every side. Coordinates are normalised to
+ * Gaussian blobs whose centres sit on a steep spiral around the vertical axis:
+ * each cluster at its own height, so turning the cloud around that axis (its
+ * own slow spin) never hides one cluster behind another. Coordinates are normalised to
  * [0, 1] and every point lies within MAX_RADIUS of the middle; deterministic
  * for a given seed.
  */
@@ -53,19 +54,21 @@ export function generateClusters(seed: number, clusters: number, perCluster: num
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   };
 
-  // A random turn of the whole arrangement, so the seed shapes the layout.
-  const turn = { yaw: rand() * 2 * Math.PI, pitch: (rand() - 0.5) * Math.PI };
-  const ring = 0.25;
-  const spread = 0.065;
+  // A random turn around the vertical axis, so the seed shapes the layout.
+  const turn = rand() * 2 * Math.PI;
+  const ring = 0.3;
+  // Spiral shape: height stretch, horizontal radius and turn between clusters.
+  const tall = 1.6;
+  const wide = 0.6;
+  const step = 2;
+  const spread = 0.07;
   const points: CloudPoint[] = [];
 
   for (let c = 0; c < clusters; c++) {
-    // Fibonacci sphere: evenly spread directions for any cluster count.
     const fy = clusters === 1 ? 0 : 1 - (2 * (c + 0.5)) / clusters;
-    const fr = Math.sqrt(1 - fy * fy);
-    const fa = c * Math.PI * (3 - Math.sqrt(5));
+    const fa = turn + c * step;
     const r = clusters === 1 ? 0 : ring * (0.9 + rand() * 0.2);
-    const dir = rotate({ x: fr * Math.cos(fa), y: fy, z: fr * Math.sin(fa) }, turn);
+    const dir = { x: wide * Math.cos(fa), y: tall * fy, z: wide * Math.sin(fa) };
     const cx = 0.5 + r * dir.x;
     const cy = 0.5 + r * dir.y;
     const cz = 0.5 + r * dir.z;

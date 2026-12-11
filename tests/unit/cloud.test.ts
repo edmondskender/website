@@ -210,3 +210,25 @@ describe('decayVelocity', () => {
     expect(decayVelocity(decayVelocity(1, 500), 500)).toBeCloseTo(decayVelocity(1, 1000));
   });
 });
+
+describe('cluster layout while the cloud spins on its own', () => {
+  // Smallest on-canvas distance between two cluster centres over a full turn.
+  // 3 clusters is the live site; 2 and 4 cover a topic being dropped or added.
+  for (const [k, min] of [
+    [2, 0.25],
+    [3, 0.15],
+    [4, 0.08],
+  ]) {
+    it(`keeps ${k} clusters apart from every side of the spin`, () => {
+      const points = generateClusters(CLOUD.seed, k, CLOUD.perCluster);
+      for (let yaw = 0; yaw < 2 * Math.PI; yaw += 0.02) {
+        const c = projectedCentres(points, k, { yaw, pitch: INITIAL_VIEW.pitch });
+        for (let i = 0; i < k; i++) {
+          for (let j = i + 1; j < k; j++) {
+            expect(Math.hypot(c[i].x - c[j].x, c[i].y - c[j].y), `yaw=${yaw.toFixed(2)}`).toBeGreaterThan(min);
+          }
+        }
+      }
+    });
+  }
+});
