@@ -5,7 +5,9 @@ import {
   generateClusters,
   clusterIndexFor,
   nearestCluster,
+  mulberry32,
   repel,
+  settleWeight,
   startPositions,
 } from '../lib/cloud';
 
@@ -42,7 +44,11 @@ if (canvas && ctx) {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ASSEMBLY_MS = 2200;
-  const ITERATIONS = 6;
+  // Each point starts up to this late, so the cloud gathers organically
+  // instead of moving as one block; all points still land together.
+  const MAX_STAGGER_MS = 600;
+  const delayRand = mulberry32(CLOUD.seed + 1);
+  const delays = targets.map(() => delayRand() * MAX_STAGGER_MS);
 
   let width = 0;
   let height = 0;
@@ -88,8 +94,8 @@ if (canvas && ctx) {
   const update = (now: number) => {
     const animate = !still();
     if (startTime < 0) startTime = now;
-    const progress = animate ? assemblyProgress(now - startTime, ASSEMBLY_MS, ITERATIONS) : 1;
-    const settled = progress >= 1;
+    const elapsed = now - startTime;
+    const progress = animate ? assemblyProgress(elapsed, ASSEMBLY_MS) : 1;
     const t = now / 1000;
 
     for (let c = 0; c < k; c++) {
@@ -102,13 +108,16 @@ if (canvas && ctx) {
       const centre = centres[p.c];
       // Home: noise → cluster during assembly; afterwards the cluster breathes,
       // and a highlighted cluster pulls together a little.
-      let hx = s.x + (p.x - s.x) * progress;
-      let hy = s.y + (p.y - s.y) * progress;
-      if (animate && settled) {
-        const breathe = 1 + Math.sin(t * 0.6 + p.c * 1.7) * 0.05;
+      const pp = animate ? assemblyProgress(elapsed, ASSEMBLY_MS, delays[i]) : 1;
+      let hx = s.x + (p.x - s.x) * pp;
+      let hy = s.y + (p.y - s.y) * pp;
+      if (animate) {
+        // Idle motion fades in with the assembly, so nothing jumps when it settles.
+        const w = settleWeight(pp);
+        const breathe = 1 + Math.sin(t * 0.6 + p.c * 1.7) * 0.05 * w;
         const pull = 1 - Math.max(0, emphasis[p.c]) * 0.18;
-        hx = centre.x + (hx - centre.x) * breathe * pull + Math.sin(t * 0.5 + phase[i]) * 0.008;
-        hy = centre.y + (hy - centre.y) * breathe * pull + Math.cos(t * 0.4 + phase[i]) * 0.008;
+        hx = centre.x + (hx - centre.x) * breathe * pull + Math.sin(t * 0.5 + phase[i]) * 0.008 * w;
+        hy = centre.y + (hy - centre.y) * breathe * pull + Math.cos(t * 0.4 + phase[i]) * 0.008 * w;
       } else if (!animate) {
         const pull = 1 - Math.max(0, emphasis[p.c]) * 0.18;
         hx = centre.x + (hx - centre.x) * pull;
@@ -146,7 +155,9 @@ if (canvas && ctx) {
       const e = emphasis[c];
       const x = toX(live[c].x);
       const y = toY(live[c].y);
-      ctx.globalAlpha = progress < 1 ? 0.9 : 0.35 + 0.65 * Math.max(0, e);
+      // Crosses are bright while they travel and fade to their resting alpha.
+      const rest = 0.35 + 0.65 * Math.max(0, e);
+      ctx.globalAlpha = rest + (0.9 - rest) * (1 - settleWeight(progress));
       ctx.strokeStyle = e > 0.5 ? accent : text;
       ctx.beginPath();
       ctx.moveTo(x - 4, y);

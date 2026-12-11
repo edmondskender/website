@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assemblyProgress, nearestCluster, repel, startPositions } from '../../src/lib/cloud';
+import { assemblyProgress, nearestCluster, repel, settleWeight, startPositions } from '../../src/lib/cloud';
 
 describe('startPositions', () => {
   it('is deterministic and inside [0, 1]', () => {
@@ -16,25 +16,54 @@ describe('startPositions', () => {
 });
 
 describe('assemblyProgress', () => {
-  const duration = 2000;
-  const steps = 6;
+  const duration = 2200;
   it('starts at 0 and ends at exactly 1', () => {
-    expect(assemblyProgress(0, duration, steps)).toBe(0);
-    expect(assemblyProgress(duration, duration, steps)).toBe(1);
-    expect(assemblyProgress(duration * 3, duration, steps)).toBe(1);
+    expect(assemblyProgress(0, duration)).toBe(0);
+    expect(assemblyProgress(-50, duration)).toBe(0);
+    expect(assemblyProgress(duration, duration)).toBe(1);
+    expect(assemblyProgress(duration * 3, duration)).toBe(1);
   });
   it('never decreases', () => {
     let prev = 0;
-    for (let t = 0; t <= duration; t += 25) {
-      const v = assemblyProgress(t, duration, steps);
+    for (let t = 0; t <= duration; t += 5) {
+      const v = assemblyProgress(t, duration);
       expect(v).toBeGreaterThanOrEqual(prev);
       prev = v;
     }
   });
-  it('moves in visible iterations: each step covers less distance than the one before', () => {
-    const at = (i: number) => assemblyProgress((duration / steps) * i, duration, steps);
-    const jumps = Array.from({ length: steps }, (_, i) => at(i + 1) - at(i));
-    for (let i = 1; i < jumps.length; i++) expect(jumps[i]).toBeLessThan(jumps[i - 1]);
+  it('flows without stopping: speed stays above zero until the end', () => {
+    const dt = 5;
+    for (let t = 0; t + dt < duration; t += dt) {
+      expect(assemblyProgress(t + dt, duration) - assemblyProgress(t, duration)).toBeGreaterThan(0);
+    }
+  });
+  it('slows down toward the end (ease-out)', () => {
+    const early = assemblyProgress(200, duration) - assemblyProgress(100, duration);
+    const late = assemblyProgress(2100, duration) - assemblyProgress(2000, duration);
+    expect(late).toBeLessThan(early);
+  });
+  it('staggered points wait for their delay and still finish exactly at the end', () => {
+    const delay = 400;
+    expect(assemblyProgress(delay, duration, delay)).toBe(0);
+    expect(assemblyProgress(delay + 10, duration, delay)).toBeGreaterThan(0);
+    expect(assemblyProgress(duration, duration, delay)).toBe(1);
+    for (let t = delay; t + 5 < duration; t += 5) {
+      expect(assemblyProgress(t + 5, duration, delay)).toBeGreaterThan(assemblyProgress(t, duration, delay));
+    }
+  });
+});
+
+describe('settleWeight', () => {
+  it('is 0 before assembly and 1 once settled, rising continuously', () => {
+    expect(settleWeight(0)).toBe(0);
+    expect(settleWeight(1)).toBe(1);
+    let prev = 0;
+    for (let p = 0; p <= 1; p += 0.01) {
+      const w = settleWeight(p);
+      expect(w).toBeGreaterThanOrEqual(prev);
+      expect(w - prev).toBeLessThan(0.05);
+      prev = w;
+    }
   });
 });
 

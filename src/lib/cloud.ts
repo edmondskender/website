@@ -91,20 +91,25 @@ export function startPositions(seed: number, n: number): { x: number; y: number 
 }
 
 /**
- * Progress 0 → 1 of the load-time "clustering" in discrete iterations, like
- * k-means: each iteration covers less distance than the previous one, and
- * every iteration eases in and out so the steps are visible.
+ * Progress 0 → 1 of the load-time "clustering": one continuous ease-out
+ * (cubic), so points fly in quickly and glide into place without stopping on
+ * the way. `delay` staggers a point's start; every point still lands exactly
+ * at `duration`.
  */
-export function assemblyProgress(elapsed: number, duration: number, steps: number): number {
-  if (elapsed <= 0) return 0;
+export function assemblyProgress(elapsed: number, duration: number, delay = 0): number {
+  if (elapsed <= delay) return 0;
   if (elapsed >= duration) return 1;
-  const ratio = 0.55;
-  const level = (i: number) => (1 - ratio ** i) / (1 - ratio ** steps);
-  const stepLength = duration / steps;
-  const i = Math.floor(elapsed / stepLength);
-  const s = (elapsed - i * stepLength) / stepLength;
-  const eased = s * s * (3 - 2 * s);
-  return level(i) + (level(i + 1) - level(i)) * eased;
+  const s = (elapsed - delay) / (duration - delay);
+  return 1 - (1 - s) ** 3;
+}
+
+/**
+ * How much of the idle motion (breathing, drift) applies at a given assembly
+ * progress. Rises continuously, so the cloud does not jump when it settles.
+ */
+export function settleWeight(progress: number): number {
+  const p = clamp01(progress);
+  return p * p * p;
 }
 
 /** Offset that pushes a point away from the cursor; zero outside `radius`. */
