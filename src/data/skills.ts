@@ -1,25 +1,78 @@
-export interface SkillGroup {
-  group: string;
-  items: string[];
+/**
+ * Skills section, drawn as a pipeline: languages → libraries & tools → work.
+ * Source: CV skills section. Project ids are file names in src/content/projects;
+ * draft or missing projects are left out at build time, so a tool whose only
+ * project is a draft shows up in the toolbox until that project is published.
+ */
+
+export const languages = ['Python', 'C++'] as const;
+export type Language = (typeof languages)[number];
+
+export interface Tool {
+  name: string;
+  /** Language the tool is used from, if any (Splunk SPL and SQL have none here). */
+  language?: Language;
+  /** Project ids, in the order the edges should leave the node. */
+  projects: string[];
 }
 
-/** Source: CV skills section. */
-export const skills: SkillGroup[] = [
+/** Tools that end up in public work come first, in an order that keeps edges parallel. */
+export const tools: Tool[] = [
+  { name: 'YOLO', language: 'Python', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
   {
-    group: 'ML & Data',
-    items: [
-      'PyTorch',
-      'Flax',
-      'scikit-learn',
-      'NumPy',
-      'pandas',
-      'BERTopic',
-      'Sentence Transformers',
-      'YOLO',
-      'PostgreSQL',
-      'Splunk',
-    ],
+    name: 'PyTorch',
+    language: 'Python',
+    projects: ['ukr-surgical-vision', 'cifar10-mlp-vs-cnn', 'bachelor-thesis-overparameterization'],
   },
-  { group: 'Programming', items: ['Python', 'C++'] },
-  { group: 'Languages', items: ['German (native)', 'English (very good)', 'Albanian (good)'] },
+  { name: 'scikit-learn', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
+  { name: 'NumPy', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
+  { name: 'Splunk', projects: ['bmw-anomaly-detection'] },
+  { name: 'BERTopic', language: 'Python', projects: ['witt-email-topic-modeling'] },
+  { name: 'Sentence Transformers', language: 'Python', projects: ['witt-email-topic-modeling'] },
+  { name: 'Flax', language: 'Python', projects: [] },
+  { name: 'pandas', language: 'Python', projects: [] },
+  { name: 'PostgreSQL', projects: [] },
+];
+
+/** Work that is not a project page (an experience entry), linked to its section. */
+export interface ExtraTarget {
+  id: string;
+  label: string;
+  title: string;
+  period: string;
+  href: string;
+}
+
+export const extraTargets: ExtraTarget[] = [
+  {
+    id: 'inova',
+    label: 'Inova system eng.',
+    title: 'Working Student, System Engineering · Inova Semiconductors',
+    period: '04/2025 – 09/2025',
+    href: '/#experience',
+  },
+];
+
+/** A language used directly in a piece of work, without one of the tools above. */
+export const directUse: { language: Language; target: string }[] = [
+  { language: 'Python', target: 'inova' },
+  { language: 'C++', target: 'inova' },
+  { language: 'C++', target: 'cpp-image-class' },
+];
+
+/** Short node labels for projects; the full title appears in the caption. */
+export const projectLabels: Record<string, string> = {
+  'schula-handwriting': 'Schula handwriting',
+  'ukr-surgical-vision': 'UKR surgical vision',
+  'cifar10-mlp-vs-cnn': 'CIFAR-10 MLP vs CNN',
+  'bachelor-thesis-overparameterization': 'Bachelor thesis',
+  'bmw-anomaly-detection': 'BMW anomaly detection',
+  'cpp-image-class': 'C++ image class',
+  'witt-email-topic-modeling': 'Witt topic modeling',
+};
+
+export const spokenLanguages = [
+  { name: 'German', level: 'native' },
+  { name: 'English', level: 'very good' },
+  { name: 'Albanian', level: 'good' },
 ];

@@ -1,47 +1,298 @@
 ---
-import { skills } from '../data/skills';
+import { getCollection } from 'astro:content';
+import { visibleProjects } from '../lib/projects';
+import { buildPipeline, NODE_H, VIEW_W, type Target } from '../lib/pipeline';
+import { languages, tools, extraTargets, directUse, projectLabels, spokenLanguages } from '../data/skills';
+
+// Drafts are not visible, so their tools land in the toolbox until they are published.
+const projects = visibleProjects(await getCollection('projects'));
+const targets: Target[] = [
+  ...projects.map((p) => ({
+    id: p.id,
+    label: projectLabels[p.id] ?? p.data.title,
+    title: p.data.title,
+    period: p.data.period,
+    // Only featured projects have a page of their own (see pages/work/[slug].astro).
+    href: p.data.featured ? `/work/${p.id}/` : '/#more',
+  })),
+  ...extraTargets,
+];
+const { nodes, edges, height, labels } = buildPipeline({ languages, tools, targets, directUse });
+const summary = nodes
+  .filter((n) => n.col === 1)
+  .map((n) => {
+    const to = edges.filter((e) => e.from === n.id).map((e) => nodes.find((m) => m.id === e.to)!.label);
+    return to.length ? `${n.id}: ${to.join(', ')}` : `${n.id}: no public project yet`;
+  });
 ---
 
 <section class="section container" aria-labelledby="skills-title">
   <div class="section__head">
-    <h2 id="skills-title">Skills</h2>
+    <h2 id="skills-title">Skills <span class="skills__sub">→ work</span></h2>
+    <p class="skills__lede">From languages to libraries to the work they ended up in.</p>
   </div>
-  <dl class="skills">
+  <div class="pipe-scroll">
+    <svg
+      class="pipe"
+      data-pipe
+      viewBox={`0 0 ${VIEW_W} ${height}`}
+      role="group"
+      aria-labelledby="skills-title"
+      aria-describedby="skills-summary"
+    >
+      {
+        labels.map((l) => (
+          <text class={`pipe__label pipe__label--${l.kind}`} x={l.x} y={l.y}>
+            {l.text}
+          </text>
+        ))
+      }
+      <g class="pipe__edges" data-pipe-edges>
+        {edges.map((e) => <path class="pipe__edge" d={e.d} data-from={e.from} data-to={e.to} />)}
+      </g>
+      {
+        nodes.map((n) => {
+          const box = (
+            <>
+              <rect x={n.x} y={n.y - NODE_H / 2} width={n.w} height={NODE_H} rx="6" />
+              <text class="pipe__name" x={n.x + 12} y={n.y + 1}>
+                {n.label}
+              </text>
+              {n.meta && (
+                <text class="pipe__meta" x={n.x + n.w - 10} y={n.y + 1}>
+                  {n.meta}
+                </text>
+              )}
+            </>
+          );
+          return n.target ? (
+            <a
+              class="pipe__node pipe__node--work"
+              href={n.target.href}
+              data-node={n.id}
+              data-col={n.col}
+              data-title={n.target.title}
+              data-period={n.target.period}
+              aria-label={`${n.target.title}, ${n.target.period}`}
+            >
+              {box}
+            </a>
+          ) : (
+            <g
+              class:list={['pipe__node', { 'pipe__node--lang': n.col === 0, 'pipe__node--idle': n.idle }]}
+              data-node={n.id}
+              data-col={n.col}
+              tabindex="0"
+              role="button"
+              aria-label={n.idle ? `${n.label}, no public project yet` : n.label}
+            >
+              {box}
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+  <p class="skills__caption" data-pipe-caption aria-live="polite">
+    <span class="mono">Hover or tab through a node to follow its path.</span>
+  </p>
+  <ul id="skills-summary" class="visually-hidden">
+    {summary.map((s) => <li>{s}</li>)}
+  </ul>
+  <dl class="spoken">
+    <dt class="mono">Languages</dt>
     {
-      skills.map((g) => (
-        <div class="skills__group">
-          <dt>{g.group}</dt>
-          <dd>{g.items.join(', ')}</dd>
-        </div>
+      spokenLanguages.map((l) => (
+        <dd>
+          {l.name} <span class="mono">{l.level}</span>
+        </dd>
       ))
     }
   </dl>
 </section>
 
 <style>
-  .skills {
-    display: grid;
-    gap: var(--space-4);
-  }
-  .skills__group {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: var(--space-5);
-  }
-  dt {
-    font-weight: 500;
-    font-size: 0.85rem;
+  .skills__sub {
     color: var(--muted);
-    padding-top: 0.15rem;
+    font-weight: 400;
   }
-  dd {
-    margin: 0;
-    max-width: 44rem;
+  .skills__lede {
+    color: var(--muted);
+    max-width: 36rem;
   }
-  @media (max-width: 720px) {
-    .skills__group {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-1);
+  .pipe-scroll {
+    overflow-x: auto;
+    margin-inline: calc(var(--space-5) * -1);
+    padding-inline: var(--space-5);
+  }
+  .pipe {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+  }
+  .pipe text {
+    font-family: var(--font-mono);
+    dominant-baseline: middle;
+  }
+  .pipe__label {
+    fill: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pipe__label--group,
+  .pipe__label--lane {
+    fill: #5b616b;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+  .pipe__edge {
+    fill: none;
+    stroke: #3a404a;
+    stroke-width: 1.5;
+    transition:
+      stroke 0.2s,
+      opacity 0.2s;
+  }
+  .pipe__node {
+    cursor: default;
+    outline: none;
+    transition: opacity 0.25s;
+  }
+  .pipe__node--work {
+    cursor: pointer;
+  }
+  .pipe__node rect {
+    fill: var(--surface);
+    stroke: var(--border);
+    transition:
+      stroke 0.2s,
+      fill 0.2s;
+  }
+  .pipe__node .pipe__name {
+    fill: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+  }
+  .pipe__node .pipe__meta {
+    fill: var(--muted);
+    font-size: 10.5px;
+    text-anchor: end;
+  }
+  .pipe__node--lang rect {
+    fill: rgba(108, 196, 182, 0.06);
+  }
+  .pipe__node--idle rect {
+    fill: transparent;
+    stroke-dasharray: 3 3;
+  }
+  .pipe__node--idle .pipe__name {
+    fill: var(--muted);
+  }
+  .pipe__node:focus-visible rect {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  /* Path highlight (set by src/scripts/pipeline.ts) */
+  .pipe.is-tracing .pipe__node:not(.is-lit) {
+    opacity: 0.28;
+  }
+  .pipe.is-tracing .pipe__edge {
+    opacity: 0.15;
+  }
+  .pipe.is-tracing .pipe__edge.is-lit {
+    stroke: var(--accent);
+    opacity: 1;
+  }
+  .pipe__node.is-lit rect {
+    stroke: var(--accent);
+  }
+  .pipe__node--work.is-lit rect {
+    fill: rgba(108, 196, 182, 0.1);
+  }
+  .pipe__node.is-lit .pipe__meta {
+    fill: var(--accent);
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .pipe.is-tracing .pipe__edge.is-lit {
+      stroke-dasharray: 4 6;
+      animation: pipe-flow 0.9s linear infinite;
+    }
+    /* Entrance: only the script marks the graph as waiting, so without JS it is just there. */
+    .pipe[data-enter='waiting'] .pipe__node {
+      opacity: 0;
+    }
+    .pipe[data-enter='running'] .pipe__node {
+      transition: opacity 0.3s;
+      transition-delay: calc(var(--col, 0) * 0.12s);
+    }
+    .pipe [data-col='0'] {
+      --col: 0;
+    }
+    .pipe [data-col='1'] {
+      --col: 1;
+    }
+    .pipe [data-col='2'] {
+      --col: 2;
     }
   }
+  @keyframes pipe-flow {
+    to {
+      stroke-dashoffset: -10;
+    }
+  }
+  .pipe :global(.pipe__pulse) {
+    fill: var(--accent);
+  }
+
+  .skills__caption {
+    margin-top: var(--space-4);
+    min-height: 2.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+  }
+  .skills__caption .mono,
+  .skills__caption :global(.mono) {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .skills__caption :global(.chip) {
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 0.05rem 0.6rem;
+    font-size: 0.85rem;
+  }
+  .skills__caption :global(.arrow) {
+    color: #5b616b;
+  }
+
+  .spoken {
+    margin: var(--space-6) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+  }
+  .spoken dt {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .spoken dd {
+    margin: 0;
+  }
+  .spoken dd .mono {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-left: 0.3rem;
+  }
 </style>
+
+<script>
+  import '../scripts/pipeline';
+</script>
