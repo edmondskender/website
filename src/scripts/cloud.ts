@@ -1,6 +1,7 @@
 import { FILTER_EVENT, FILTER_REQUEST } from '../lib/events';
 import {
   CLOUD,
+  INITIAL_VIEW,
   advanceClock,
   assemblyProgress,
   clusterCentres,
@@ -11,6 +12,8 @@ import {
   MAX_FRAME_MS,
   nearestCluster,
   mulberry32,
+  project,
+  projectedCentres,
   repel,
   settleWeight,
   startPositions,
@@ -33,14 +36,18 @@ if (canvas && ctx) {
   const centres = clusterCentres(targets, k);
   const n = targets.length;
 
-  // Current drawn position and the eased mouse offset per point.
+  // Current drawn (projected) position, depth and size, and the eased mouse offset per point.
   const pos = targets.map((p, i) => ({ x: starts[i].x, y: starts[i].y }));
+  const depth = new Float64Array(n);
+  const scale = new Float64Array(n).fill(1);
+  // Drawing order, back to front; re-sorted every frame.
+  const order = targets.map((_, i) => i);
   const offset = targets.map(() => ({ x: 0, y: 0 }));
   const phase = targets.map((_, i) => i * 2.399);
   // Reused every frame for the live centroids (no per-frame allocation).
   const livePoints = targets.map((p) => ({ x: 0, y: 0, c: p.c }));
-  // Resting label spots, the same as in the static SVG.
-  const restingLabels = centres.map((c) => labelPosition(c));
+  // Projected cluster centres of the last frame (hit-testing, crosses, labels).
+  let live = clusterCentres(livePoints, k);
 
   const styles = getComputedStyle(document.documentElement);
   const muted = styles.getPropertyValue('--muted').trim() || '#9aa1ab';
@@ -50,6 +57,8 @@ if (canvas && ctx) {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ASSEMBLY_MS = 2200;
+  // Slow turn on its own (rad/s), so the depth is visible at once.
+  const AUTO_SPIN = 0.18;
   // Each point starts up to this late, so the cloud gathers organically
   // instead of moving as one block; all points still land together.
   const MAX_STAGGER_MS = 600;
@@ -65,6 +74,10 @@ if (canvas && ctx) {
   let hovered = -1;
   let active = -1;
   let visible = true;
+  // Viewing direction; turns on its own unless the pointer rests on the cloud.
+  const view = { ...INITIAL_VIEW };
+  let hovering = false;
+  let publishedView = '';
   // Emphasis per cluster eased toward target: 1 highlighted, 0 neutral, -1 dimmed.
   const emphasis = new Array<number>(k).fill(0);
 
@@ -76,17 +89,23 @@ if (canvas && ctx) {
   const fromX = (px: number) => (px / width - CLOUD.pad) / (1 - 2 * CLOUD.pad);
   const fromY = (py: number) => (py / height - CLOUD.pad) / (1 - 2 * CLOUD.pad);
 
-  // Pixel radius that encloses ~90 % of each cluster's points (for label placement).
-  let radiusPx = new Array<number>(k).fill(0);
-  const measureRadii = () => {
-    radiusPx = centres.map((centre, c) => {
-      const d = targets
-        .filter((p) => p.c === c)
-        .map((p) => Math.hypot(toX(p.x) - toX(centre.x), toY(p.y) - toY(centre.y)))
-        .sort((a, b) => a - b);
-      return d[Math.floor(d.length * 0.9)] ?? 0;
-    });
+  // Pixel radius that encloses ~90 % of a cluster's drawn points (for label placement).
+  const members = Array.from({ length: k }, (_, c) => targets.flatMap((p, i) => (p.c === c ? [i] : [])));
+  const radiusPx = (c: number) => {
+    const cx = toX(live[c].x);
+    const cy = toY(live[c].y);
+    const d = members[c].map((i) => Math.hypot(toX(pos[i].x) - cx, toY(pos[i].y) - cy)).sort((a, b) => a - b);
+    return d[Math.floor(d.length * 0.9)] ?? 0;
   };
+
+  // The view is published on the canvas while it rests, so tests can find the clusters.
+  const publishView = () => {
+    const value = `${view.yaw.toFixed(4)} ${view.pitch.toFixed(4)}`;
+    if (value === publishedView) return;
+    publishedView = value;
+    canvas.dataset.view = value;
+  };
+  const resting = () => still() || hovering;
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -95,7 +114,6 @@ if (canvas && ctx) {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    measureRadii();
   };
 
   const update = (now: number) => {
@@ -114,6 +132,9 @@ if (canvas && ctx) {
       emphasis[c] = animate ? emphasis[c] + (target(c) - emphasis[c]) * emphasisStep : target(c);
     }
 
+    // The spin fades in with the assembly, so the cloud does not tumble while it gathers.
+    if (animate && !hovering) view.yaw += AUTO_SPIN * (dt / 1000) * settleWeight(progress);
+
     for (let i = 0; i < n; i++) {
       const p = targets[i];
       const s = starts[i];
@@ -123,42 +144,51 @@ if (canvas && ctx) {
       const pp = animate ? assemblyProgress(elapsed, ASSEMBLY_MS, delays[i]) : 1;
       let hx = s.x + (p.x - s.x) * pp;
       let hy = s.y + (p.y - s.y) * pp;
+      let hz = s.z + (p.z - s.z) * pp;
+      const pull = 1 - Math.max(0, emphasis[p.c]) * 0.18;
       if (animate) {
         // Idle motion fades in with the assembly, so nothing jumps when it settles.
         const w = settleWeight(pp);
-        const breathe = 1 + Math.sin(t * 0.6 + p.c * 1.7) * 0.05 * w;
-        const pull = 1 - Math.max(0, emphasis[p.c]) * 0.18;
-        hx = centre.x + (hx - centre.x) * breathe * pull + Math.sin(t * 0.5 + phase[i]) * 0.008 * w;
-        hy = centre.y + (hy - centre.y) * breathe * pull + Math.cos(t * 0.4 + phase[i]) * 0.008 * w;
+        const breathe = (1 + Math.sin(t * 0.6 + p.c * 1.7) * 0.05 * w) * pull;
+        hx = centre.x + (hx - centre.x) * breathe + Math.sin(t * 0.5 + phase[i]) * 0.008 * w;
+        hy = centre.y + (hy - centre.y) * breathe + Math.cos(t * 0.4 + phase[i]) * 0.008 * w;
+        hz = centre.z + (hz - centre.z) * breathe + Math.sin(t * 0.45 + phase[i] * 1.3) * 0.008 * w;
       } else {
-        const pull = 1 - Math.max(0, emphasis[p.c]) * 0.18;
         hx = centre.x + (hx - centre.x) * pull;
         hy = centre.y + (hy - centre.y) * pull;
+        hz = centre.z + (hz - centre.z) * pull;
       }
-      const push = animate && cursor ? repel({ x: hx, y: hy }, cursor, 0.14, 0.06) : { x: 0, y: 0 };
+      // Into the view; the cursor then pushes the flat, drawn position.
+      const q = project({ x: hx, y: hy, z: hz }, view);
+      depth[i] = q.depth;
+      scale[i] = q.scale;
+      const push = animate && cursor ? repel(q, cursor, 0.14, 0.06) : { x: 0, y: 0 };
       offset[i].x += (push.x - offset[i].x) * offsetStep;
       offset[i].y += (push.y - offset[i].y) * offsetStep;
-      pos[i].x = livePoints[i].x = hx + offset[i].x;
-      pos[i].y = livePoints[i].y = hy + offset[i].y;
+      pos[i].x = livePoints[i].x = q.x + offset[i].x;
+      pos[i].y = livePoints[i].y = q.y + offset[i].y;
     }
+    live = clusterCentres(livePoints, k);
+    order.sort((a, b) => depth[a] - depth[b]);
+    if (resting()) publishView();
     return progress;
   };
 
   const draw = (progress: number) => {
     ctx.clearRect(0, 0, width, height);
 
-    // Points.
-    for (let i = 0; i < n; i++) {
+    // Points, back to front: far ones smaller and fainter, so the depth reads.
+    for (const i of order) {
       const e = emphasis[targets[i].c];
-      ctx.globalAlpha = e >= 0 ? 0.6 + 0.4 * e : 0.6 + 0.42 * e;
+      const near = Math.min(1, Math.max(0.35, 0.45 + 0.55 * (depth[i] + 0.5)));
+      ctx.globalAlpha = (e >= 0 ? 0.6 + 0.4 * e : 0.6 + 0.42 * e) * near;
       ctx.fillStyle = e > 0.5 ? accent : muted;
       ctx.beginPath();
-      ctx.arc(toX(pos[i].x), toY(pos[i].y), 1.7 + Math.max(0, e) * 0.7, 0, Math.PI * 2);
+      ctx.arc(toX(pos[i].x), toY(pos[i].y), (1.7 + Math.max(0, e) * 0.7) * scale[i], 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Centroids: computed from the drawn points, so they travel during assembly.
-    const live = clusterCentres(livePoints, k);
     ctx.lineWidth = 1;
     for (let c = 0; c < k; c++) {
       const e = emphasis[c];
@@ -184,6 +214,7 @@ if (canvas && ctx) {
     if (still()) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = muted;
+      const restingLabels = projectedCentres(targets, k, view).map((c) => labelPosition(c));
       for (let c = 0; c < k; c++) {
         if (emphasis[c] > 0.05) continue; // the highlight label below replaces it
         ctx.fillText(topics[c].topic, toX(restingLabels[c].x), toY(restingLabels[c].y));
@@ -200,7 +231,7 @@ if (canvas && ctx) {
       if (e <= 0.05) continue;
       const cx = toX(live[c].x);
       const cy = toY(live[c].y);
-      const r = radiusPx[c];
+      const r = radiusPx(c);
       const label = `${topics[c].topic} · ${topics[c].count} project${topics[c].count === 1 ? '' : 's'}`;
       const w = ctx.measureText(label).width;
       const gap = 18;
@@ -250,14 +281,18 @@ if (canvas && ctx) {
   canvas.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
     cursor = pointAt(event);
-    setHover(nearestCluster(cursor, centres, 0.17));
+    setHover(nearestCluster(cursor, live, 0.17));
+  });
+  canvas.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') hovering = true;
   });
   canvas.addEventListener('pointerleave', () => {
+    hovering = false;
     cursor = null;
     setHover(-1);
   });
   canvas.addEventListener('click', (event) => {
-    const index = nearestCluster(pointAt(event as PointerEvent), centres, 0.17);
+    const index = nearestCluster(pointAt(event as PointerEvent), live, 0.17);
     if (index === -1) return;
     document.dispatchEvent(new CustomEvent(FILTER_REQUEST, { detail: { filter: names[index] } }));
   });

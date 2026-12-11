@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { canvasSnapshot, clusterCentresOnPage, inkAtLabels } from './helpers';
+import { canvasMiddle, canvasSnapshot, cloudView, clusterCentresOnPage, inkAtLabels } from './helpers';
 
 test.describe('hero cloud motion', () => {
   test('animates without a reduced-motion preference', async ({ page }) => {
@@ -57,6 +57,9 @@ test.describe('hero cloud interaction', () => {
   test('hovering a cluster makes it clickable; clicking filters the work and scrolls there', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(2600);
+    // Resting the pointer on the cloud pauses its spin, so the clusters hold still.
+    const middle = await canvasMiddle(page);
+    await page.mouse.move(middle.x, middle.y);
     const target = (await clusterCentresOnPage(page)).find((c) => c.topic === 'computer vision')!;
     await page.mouse.move(target.x, target.y);
     await expect(page.locator('canvas[data-cloud]')).toHaveCSS('cursor', 'pointer');
@@ -65,6 +68,17 @@ test.describe('hero cloud interaction', () => {
     await expect(page.locator('[data-filter-value="computer vision"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('li[data-filter]:visible')).toHaveCount(2);
     await expect(page.locator('#work')).toBeInViewport();
+  });
+
+  test('pauses the spin while the pointer rests on the cloud', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(2600);
+    const middle = await canvasMiddle(page);
+    await page.mouse.move(middle.x, middle.y);
+    await page.waitForTimeout(800);
+    const a = await cloudView(page);
+    await page.waitForTimeout(500);
+    expect(await cloudView(page)).toEqual(a);
   });
 
   test('filter chips hide non-matching cards and "all" restores them', async ({ page }) => {
@@ -110,6 +124,8 @@ test.describe('small tablet (600 px, touch)', () => {
   test.use({ viewport: { width: 600, height: 900 }, hasTouch: true, isMobile: true });
 
   test('tapping a cluster filters the work', async ({ page }) => {
+    // Touch has no hover to pause the spin; a still cloud keeps the tap target put.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.waitForTimeout(2600);
     const target = (await clusterCentresOnPage(page)).find((c) => c.topic === 'time series')!;

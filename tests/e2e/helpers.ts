@@ -1,19 +1,35 @@
-import type { Page } from '@playwright/test';
-import { CLOUD, INITIAL_VIEW, clusterCentres, generateClusters, labelPosition, projectedCentres } from '../../src/lib/cloud';
+import { expect, type Page } from '@playwright/test';
+import { CLOUD, INITIAL_VIEW, generateClusters, labelPosition, projectedCentres } from '../../src/lib/cloud';
 
-/** Page coordinates of each cluster centre, computed exactly like the cloud script. */
+/** The cloud's current view, published by the script whenever its rotation rests. */
+export async function cloudView(page: Page) {
+  const canvas = page.locator('canvas[data-cloud]');
+  await expect(canvas).toHaveAttribute('data-view', /\S/);
+  const [yaw, pitch] = ((await canvas.getAttribute('data-view')) ?? '').split(' ').map(Number);
+  return { yaw, pitch };
+}
+
+/** Page coordinates of each cluster centre at the cloud's resting view, computed like the cloud script. */
 export async function clusterCentresOnPage(page: Page) {
   const canvas = page.locator('canvas[data-cloud]');
   const topics: { topic: string }[] = JSON.parse((await canvas.getAttribute('data-topics')) ?? '[]');
   const box = await canvas.boundingBox();
   if (!box) throw new Error('cloud canvas is not visible');
-  const centres = clusterCentres(generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster), topics.length);
+  const view = await cloudView(page);
+  const centres = projectedCentres(generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster), topics.length, view);
   const map = (v: number, size: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * size;
   return centres.map((c, i) => ({
     topic: topics[i].topic,
     x: box.x + map(c.x, box.width),
     y: box.y + map(c.y, box.height),
   }));
+}
+
+/** Middle of the cloud canvas in page coordinates. */
+export async function canvasMiddle(page: Page) {
+  const box = await page.locator('canvas[data-cloud]').boundingBox();
+  if (!box) throw new Error('cloud canvas is not visible');
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 export const canvasSnapshot = (page: Page) =>
