@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const major = (v: string) => Number(v.replace(/^[^\d]*/, '').split('.')[0]);
@@ -13,5 +15,16 @@ describe('netlify.toml', () => {
     // A bare major ("24") makes Netlify use that line's latest release.
     expect(pinned).toMatch(/^\d+$/);
     expect(major(pinned!)).toBeGreaterThan(required);
+  });
+});
+
+describe('repository', () => {
+  it('tracks every test file (no ignore rule shadows a test directory)', () => {
+    const tracked = execFileSync('git', ['ls-files', 'tests'], { encoding: 'utf8' }).split('\n');
+    const onDisk = readdirSync('tests', { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile() && /\.(test|spec)\.ts$/.test(e.name))
+      .map((e) => relative('.', join(e.parentPath, e.name)));
+    expect(onDisk).toContain('tests/dist/dist.test.ts');
+    for (const f of onDisk) expect(tracked, `${f} is not tracked by git`).toContain(f);
   });
 });
