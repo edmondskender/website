@@ -92,6 +92,93 @@ test.describe('hero cloud interaction', () => {
   });
 });
 
+test.describe('hero cloud rotation', () => {
+  const settle = async (page: import('@playwright/test').Page) => {
+    await page.goto('/');
+    await page.waitForTimeout(2600);
+    const middle = await canvasMiddle(page);
+    await page.mouse.move(middle.x, middle.y);
+    return middle;
+  };
+
+  test('dragging turns the cloud', async ({ page }) => {
+    const middle = await settle(page);
+    const before = await cloudView(page);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + 120, middle.y, { steps: 10 });
+    await page.mouse.up();
+    // The new view is published once the coast after the throw has stopped.
+    await expect.poll(async () => (await cloudView(page)).yaw, { timeout: 5000 }).not.toBeCloseTo(before.yaw, 2);
+  });
+
+  test('a drag that ends on a cluster does not filter', async ({ page }) => {
+    await settle(page);
+    const target = (await clusterCentresOnPage(page)).find((c) => c.topic === 'computer vision')!;
+    await page.mouse.move(target.x, target.y);
+    await page.mouse.down();
+    await page.mouse.move(target.x + 120, target.y, { steps: 10 });
+    await page.mouse.move(target.x, target.y, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    await expect(page.locator('[data-filter-value="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-filter-value="computer vision"]')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('the tilt stops at 60°', async ({ page }) => {
+    const middle = await settle(page);
+    const before = await cloudView(page);
+    await page.mouse.move(middle.x, middle.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(middle.x, middle.y - 200, { steps: 20 });
+    await page.mouse.up();
+    await expect.poll(async () => (await cloudView(page)).pitch, { timeout: 5000 }).not.toBeCloseTo(before.pitch, 2);
+    expect(Math.abs((await cloudView(page)).pitch)).toBeLessThanOrEqual(Math.PI / 3 + 1e-3);
+  });
+
+  test('releasing outside the canvas ends the drag', async ({ page }) => {
+    const middle = await settle(page);
+    const box = (await page.locator('canvas[data-cloud]').boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width + 60, middle.y, { steps: 10 });
+    await page.mouse.up();
+    await page.mouse.move(middle.x, middle.y, { steps: 10 });
+    // Long enough for the fastest throw (3 rad/s) to coast to a stop.
+    await page.waitForTimeout(2500);
+    const a = await cloudView(page);
+    await page.mouse.move(middle.x - 80, middle.y + 40, { steps: 10 });
+    await page.waitForTimeout(300);
+    expect(await cloudView(page)).toEqual(a);
+  });
+
+  test('turns by hand under reduced motion and then holds still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('.hero__visual.is-live')).toBeAttached();
+    const middle = await canvasMiddle(page);
+    const before = await canvasSnapshot(page);
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + 120, middle.y, { steps: 10 });
+    await page.mouse.up();
+    const after = await canvasSnapshot(page);
+    expect(after).not.toBe(before);
+    await page.waitForTimeout(1000);
+    expect(await canvasSnapshot(page)).toBe(after);
+  });
+
+  test('leaves vertical swipes to the page, so it still scrolls on touch', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('canvas[data-cloud]')).toHaveCSS('touch-action', 'pan-y');
+  });
+
+  test('shows a grab cursor on the cloud away from the clusters', async ({ page }) => {
+    await settle(page);
+    const box = (await page.locator('canvas[data-cloud]').boundingBox())!;
+    await page.mouse.move(box.x + 4, box.y + 4);
+    await expect(page.locator('canvas[data-cloud]')).toHaveCSS('cursor', 'grab');
+  });
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

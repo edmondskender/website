@@ -4,6 +4,9 @@ import {
   INITIAL_VIEW,
   advanceClock,
   assemblyProgress,
+  clampPitch,
+  decayVelocity,
+  isDrag,
   clusterCentres,
   generateClusters,
   clusterIndexFor,
@@ -59,6 +62,12 @@ if (canvas && ctx) {
   const ASSEMBLY_MS = 2200;
   // Slow turn on its own (rad/s), so the depth is visible at once.
   const AUTO_SPIN = 0.18;
+  // Turn per dragged pixel (rad/px).
+  const DRAG_SPEED = 0.008;
+  // Coasting below this speed (rad/s) stops.
+  const MIN_SPIN = 0.01;
+  // Fastest throw (rad/s), so a flick never sends the cloud spinning wildly.
+  const MAX_SPIN = 3;
   // Each point starts up to this late, so the cloud gathers organically
   // instead of moving as one block; all points still land together.
   const MAX_STAGGER_MS = 600;
@@ -78,6 +87,11 @@ if (canvas && ctx) {
   const view = { ...INITIAL_VIEW };
   let hovering = false;
   let publishedView = '';
+  // Dragging: the press, whether it became a drag, and the spin it leaves behind.
+  let press: { x: number; y: number; lastX: number; lastY: number; lastT: number } | null = null;
+  let dragging = false;
+  let swallowClick = false;
+  const velocity = { yaw: 0, pitch: 0 };
   // Emphasis per cluster eased toward target: 1 highlighted, 0 neutral, -1 dimmed.
   const emphasis = new Array<number>(k).fill(0);
 
@@ -105,7 +119,8 @@ if (canvas && ctx) {
     publishedView = value;
     canvas.dataset.view = value;
   };
-  const resting = () => still() || hovering;
+  const coasting = () => velocity.yaw !== 0 || velocity.pitch !== 0;
+  const resting = () => (still() || hovering) && !dragging && !coasting();
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -132,8 +147,18 @@ if (canvas && ctx) {
       emphasis[c] = animate ? emphasis[c] + (target(c) - emphasis[c]) * emphasisStep : target(c);
     }
 
-    // The spin fades in with the assembly, so the cloud does not tumble while it gathers.
-    if (animate && !hovering) view.yaw += AUTO_SPIN * (dt / 1000) * settleWeight(progress);
+    if (animate && !dragging) {
+      // After a drag the cloud coasts and slows down.
+      if (coasting()) {
+        view.yaw += velocity.yaw * (dt / 1000);
+        view.pitch = clampPitch(view.pitch + velocity.pitch * (dt / 1000));
+        velocity.yaw = decayVelocity(velocity.yaw, dt);
+        velocity.pitch = decayVelocity(velocity.pitch, dt);
+        if (Math.hypot(velocity.yaw, velocity.pitch) < MIN_SPIN) velocity.yaw = velocity.pitch = 0;
+      }
+      // The spin fades in with the assembly, so the cloud does not tumble while it gathers.
+      if (!hovering) view.yaw += AUTO_SPIN * (dt / 1000) * settleWeight(progress);
+    }
 
     for (let i = 0; i < n; i++) {
       const p = targets[i];
@@ -266,10 +291,14 @@ if (canvas && ctx) {
     }
   };
 
+  const updateCursor = () => {
+    canvas.style.cursor = dragging ? 'grabbing' : hovered !== -1 ? 'pointer' : 'grab';
+  };
+
   const setHover = (index: number) => {
     if (index === hovered) return;
     hovered = index;
-    canvas.style.cursor = index === -1 ? '' : 'pointer';
+    updateCursor();
     if (still()) render(performance.now());
   };
 
@@ -278,11 +307,74 @@ if (canvas && ctx) {
     return { x: fromX(event.clientX - rect.left), y: fromY(event.clientY - rect.top) };
   };
 
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    swallowClick = false;
+    press = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, lastT: event.timeStamp };
+    // Grabbing the cloud stops it coasting.
+    velocity.yaw = velocity.pitch = 0;
+    canvas.setPointerCapture(event.pointerId);
+  });
+
   canvas.addEventListener('pointermove', (event) => {
+    if (press && !dragging && isDrag(event.clientX - press.x, event.clientY - press.y)) {
+      dragging = true;
+      cursor = null;
+      setHover(-1);
+      updateCursor();
+    }
+    if (press && dragging) {
+      const dYaw = (event.clientX - press.lastX) * DRAG_SPEED;
+      const dPitch = -(event.clientY - press.lastY) * DRAG_SPEED;
+      view.yaw += dYaw;
+      view.pitch = clampPitch(view.pitch + dPitch);
+      // Smoothed speed of the last moves, for the coast after release.
+      const dt = Math.max(1, event.timeStamp - press.lastT) / 1000;
+      velocity.yaw = velocity.yaw * 0.3 + (dYaw / dt) * 0.7;
+      velocity.pitch = velocity.pitch * 0.3 + (dPitch / dt) * 0.7;
+      const speed = Math.hypot(velocity.yaw, velocity.pitch);
+      if (speed > MAX_SPIN) {
+        velocity.yaw *= MAX_SPIN / speed;
+        velocity.pitch *= MAX_SPIN / speed;
+      }
+      press.lastX = event.clientX;
+      press.lastY = event.clientY;
+      press.lastT = event.timeStamp;
+      if (still()) render(performance.now());
+      return;
+    }
     if (event.pointerType === 'touch') return;
     cursor = pointAt(event);
     setHover(nearestCluster(cursor, live, 0.17));
   });
+
+  const release = (event: PointerEvent) => {
+    if (!press) return;
+    if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    if (dragging) {
+      // The browser still sends a click after a drag; it must not filter.
+      swallowClick = true;
+      // A pause before letting go means no throw; reduced motion never coasts.
+      if (still() || event.timeStamp - press.lastT > 100) velocity.yaw = velocity.pitch = 0;
+    } else {
+      velocity.yaw = velocity.pitch = 0;
+    }
+    press = null;
+    dragging = false;
+    // Let go outside the canvas: it no longer holds the pointer.
+    const rect = canvas.getBoundingClientRect();
+    const inside =
+      event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (!inside || event.pointerType === 'touch') {
+      hovering = false;
+      cursor = null;
+      setHover(-1);
+    }
+    updateCursor();
+    if (still()) render(performance.now());
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'touch') hovering = true;
   });
@@ -292,12 +384,17 @@ if (canvas && ctx) {
     setHover(-1);
   });
   canvas.addEventListener('click', (event) => {
+    if (swallowClick) {
+      swallowClick = false;
+      return;
+    }
     const index = nearestCluster(pointAt(event as PointerEvent), live, 0.17);
     if (index === -1) return;
     document.dispatchEvent(new CustomEvent(FILTER_REQUEST, { detail: { filter: names[index] } }));
   });
 
   resize();
+  updateCursor();
   canvas.closest('.hero__visual')?.classList.add('is-live');
   start();
 

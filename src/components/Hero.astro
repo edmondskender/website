@@ -120,6 +120,10 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
     width: 100%;
     height: 100%;
   }
+  /* Sideways drags turn the cloud; vertical swipes still scroll the page. */
+  .hero__visual canvas {
+    touch-action: pan-y;
+  }
   .hero__fallback circle {
     fill: var(--muted);
     opacity: 0.55;
