@@ -22,7 +22,12 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
 
 <section class="hero container" aria-labelledby="hero-title">
   <div class="hero__text">
-    <h1 id="hero-title" class="hero__name">{site.name}</h1>
+    <h1 id="hero-title" class="hero__name" data-decode>
+      <span class="visually-hidden">{site.name}</span>
+      <span class="hero__letters" aria-hidden="true"
+        >{[...site.name].map((c) => (c === ' ' ? <span> </span> : <span data-glyph={c}>{c}</span>))}</span
+      >
+    </h1>
     <p class="hero__role">{site.role}</p>
     <p class="hero__location">{site.location}</p>
     <p class="hero__status">
@@ -71,6 +76,25 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
   .hero__name {
     font-size: clamp(2.5rem, 6vw, 4.5rem);
     letter-spacing: -0.035em;
+  }
+  /* Each letter keeps its real character (invisible) to hold its width; the
+     visible glyph sits on top, so the decode never moves the layout. The glyph
+     starts as the real letter, so a late or missing script still shows the name. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero__letters [data-glyph] {
+      position: relative;
+      color: transparent;
+    }
+    :global(.js) .hero__letters [data-glyph]::after {
+      content: attr(data-glyph);
+      position: absolute;
+      inset: 0;
+      text-align: center;
+      color: var(--text);
+    }
+    :global(.js) .hero__letters [data-scrambling]::after {
+      color: var(--accent);
+    }
   }
   .hero__role {
     margin-top: var(--space-3);
@@ -167,4 +191,5 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
 
 <script>
   import '../scripts/cloud';
+  import '../scripts/decode';
 </script>
