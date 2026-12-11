@@ -21,6 +21,24 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
     <!-- Marks JS before first paint, so the hero can skip its static cloud
          instead of flashing it before the animated one takes over. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <!-- Opening the site always starts at the top: a fragment in the address
+         (saved link, reopened tab) is dropped before the browser can jump to it,
+         and reloads do not restore the old scroll position. Only a section link
+         clicked on another page of this site (remembered in sessionStorage)
+         scrolls on arrival; see src/scripts/anchors.ts. -->
+    <script is:inline>
+      (function () {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        var wanted = null;
+        try {
+          wanted = sessionStorage.getItem('scroll-target');
+          sessionStorage.removeItem('scroll-target');
+        } catch (e) {}
+        if (!location.hash) return;
+        if (wanted === location.hash) document.documentElement.dataset.scrollTarget = wanted;
+        history.replaceState(history.state, '', location.pathname + location.search);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -42,5 +60,8 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script>
+      import '../scripts/anchors';
+    </script>
   </body>
 </html>
