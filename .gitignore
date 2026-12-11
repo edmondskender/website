@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.venv
+referenzen/
+.superpowers/
+.env
+.env.production
+.DS_Store
+*.log
