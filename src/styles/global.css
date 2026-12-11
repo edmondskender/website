@@ -119,6 +119,22 @@ h3 {
   scroll-margin-top: 3.5rem;
 }
 
+/* Section reveal (src/scripts/reveal.ts): only JS marks a section pending. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='pending'] > *,
+  [data-reveal='pending'] .cards > li {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  [data-reveal='shown'] > *,
+  [data-reveal='shown'] .cards > li {
+    transition:
+      opacity 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--reveal-i, 0) * 80ms);
+  }
+}
+
 .section__head {
   display: flex;
   flex-wrap: wrap;

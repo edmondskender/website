@@ -105,3 +105,91 @@ test.describe('hero stagger', () => {
     for (const s of await heroStyles(page)) expect(s.opacity).toBe('1');
   });
 });
+
+const opacityOf = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => getComputedStyle(el).opacity);
+
+test.describe('section reveal', () => {
+  test('below-the-fold section reveals on scroll, also after a reload', async ({ page }) => {
+    await page.goto('/');
+    for (const load of ['first', 'reload']) {
+      if (load === 'reload') await page.reload();
+      const section = page.locator('#experience');
+      await expect(section, load).toHaveAttribute('data-reveal', 'pending');
+      expect(await opacityOf(page, '#experience > .section__head')).toBe('0');
+      await section.scrollIntoViewIfNeeded();
+      await expect(section).toHaveAttribute('data-reveal', 'shown');
+      await expect.poll(() => opacityOf(page, '#experience > .section__head')).toBe('1');
+    }
+  });
+
+  test('reveals only once', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#experience').scrollIntoViewIfNeeded();
+    await expect(page.locator('#experience')).toHaveAttribute('data-reveal', 'shown');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.locator('#experience').scrollIntoViewIfNeeded();
+    await expect(page.locator('#experience')).toHaveAttribute('data-reveal', 'shown');
+    expect(await opacityOf(page, '#experience > .section__head')).toBe('1');
+  });
+
+  test('a nav jump shows the target at once', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#contact')).toHaveAttribute('data-reveal', 'pending');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'contact' }).click();
+    await expect(page.locator('#contact')).toHaveAttribute('data-reveal', 'instant');
+    expect(await opacityOf(page, '#contact > h2')).toBe('1');
+    expect(await opacityOf(page, '#experience > .section__head')).toBe('1');
+  });
+
+  test('View work shows the work at once', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'View work' }).click();
+    await expect
+      .poll(() => page.evaluate(() => document.getElementById('work')!.getBoundingClientRect().top))
+      .toBeLessThan(120);
+    expect(await page.locator('#work').getAttribute('data-reveal')).not.toBe('pending');
+    expect(await opacityOf(page, '#work .cards > li')).toBe('1');
+  });
+
+  test('arrival at #work from a project page shows it at once', async ({ page }) => {
+    await page.goto('/work/bmw-anomaly-detection/');
+    await page.getByRole('link', { name: '← All work' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.locator('#work .cards > li').first().waitFor();
+    expect(await opacityOf(page, '#work .cards > li')).toBe('1');
+    expect(await opacityOf(page, '#work > .section__head')).toBe('1');
+  });
+
+  test('filtered cards stay visible', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#work').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    const chips = page.locator('[data-filter-value]');
+    await chips.nth(1).click();
+    await chips.first().click();
+    const opacities = await page
+      .locator('#work .cards > li:not([hidden])')
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
+    expect(opacities.length).toBeGreaterThan(0);
+    for (const o of opacities) expect(o).toBe('1');
+  });
+
+  test('no reveal under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('[data-reveal]')).toHaveCount(0);
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('everything is visible', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-reveal]')).toHaveCount(0);
+    expect(await opacityOf(page, '#contact > h2')).toBe('1');
+    await expect.poll(() => opacityOf(page, '.hero__actions')).toBe('1');
+    await expect(page.locator('#hero-title .hero__letters')).toHaveText('Edmond Skender');
+  });
+});

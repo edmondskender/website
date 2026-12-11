@@ -15,6 +15,8 @@ const sectionFor = (hash: string) => {
 
 /** Scrolls to the section and moves keyboard focus there, like a native anchor jump. */
 export function goToSection(target: HTMLElement, smooth: boolean) {
+  // Lets the section reveal (reveal.ts) show the target at once instead of fading it in.
+  document.dispatchEvent(new CustomEvent('section-jump', { detail: target }));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   target.scrollIntoView({ behavior: smooth && !reduce ? 'smooth' : 'instant', block: 'start' });
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
