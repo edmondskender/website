@@ -230,3 +230,35 @@ test.describe('review fixes', () => {
     expect(await opacityOf(page, '#work .cards > li')).toBe('1');
   });
 });
+
+/** The focus ring a section shows, if any: focus moves there on a jump, but no ring should appear. */
+const sectionRing = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const el = document.getElementById(id)!;
+    return { focused: document.activeElement === el, outline: getComputedStyle(el).outlineStyle };
+  }, id);
+
+test.describe('section focus after a jump', () => {
+  test('a click on a cloud cluster focuses the work without a ring', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(2600);
+    const middle = await canvasMiddle(page);
+    await page.mouse.move(middle.x, middle.y);
+    const target = (await clusterCentresOnPage(page)).find((c) => c.topic === 'computer vision')!;
+    await page.mouse.click(target.x, target.y);
+    await expect.poll(() => sectionRing(page, 'work')).toEqual({ focused: true, outline: 'none' });
+  });
+
+  test('back from a project page focuses the work without a ring', async ({ page }) => {
+    await page.goto('/work/bmw-anomaly-detection/');
+    await page.getByRole('link', { name: '← All work' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(() => sectionRing(page, 'work')).toEqual({ focused: true, outline: 'none' });
+  });
+
+  test('a nav link focuses its section without a ring', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'contact' }).click();
+    await expect.poll(() => sectionRing(page, 'contact')).toEqual({ focused: true, outline: 'none' });
+  });
+});
