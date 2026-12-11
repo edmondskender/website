@@ -1,7 +1,7 @@
 /**
- * Skills section, drawn as grouped libraries & tools → work. Python is the
- * default and is not drawn as its own node; the last group holds languages
- * used directly, without one of the tools above.
+ * Skills section, drawn as libraries & tools → work. Tools sit in groups, and
+ * groups sit in sections by language (plus one for platforms that are no
+ * language library), so Python shows as the base of most work without a node.
  * Source: CV skills section plus the project stacks. Project ids are file names
  * in src/content/projects; draft or missing projects are left out at build time,
  * so a tool whose only project is a draft is shown dashed until it is published.
@@ -14,61 +14,74 @@ export interface Tool {
 }
 
 export interface ToolGroup {
-  name: string;
-  /** Second, quieter line under the group name. */
-  note?: string;
-  /** Languages get their own node style. */
-  kind?: 'languages';
+  /** Left out when the section already says it all. */
+  name?: string;
   tools: Tool[];
 }
 
-/** Groups and tools in an order that keeps every edge parallel (see the pipeline test). */
-export const toolGroups: ToolGroup[] = [
+export interface ToolSection {
+  name: string;
+  groups: ToolGroup[];
+}
+
+/** Sections, groups and tools in an order that keeps edges parallel (see the pipeline test). */
+export const toolSections: ToolSection[] = [
   {
-    name: 'computer vision',
-    tools: [
-      { name: 'YOLO', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
-      { name: 'OpenCV', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
-      { name: 'CUDA', projects: ['ukr-surgical-vision'] },
+    name: 'Python',
+    groups: [
+      {
+        name: 'computer vision',
+        tools: [
+          { name: 'YOLO', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
+          { name: 'OpenCV', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
+          { name: 'CUDA', projects: ['ukr-surgical-vision'] },
+        ],
+      },
+      {
+        name: 'data & classic ML',
+        tools: [
+          { name: 'NumPy', projects: ['bachelor-thesis-overparameterization'] },
+          { name: 'scikit-learn', projects: ['bachelor-thesis-overparameterization'] },
+          { name: 'pandas', projects: ['bachelor-thesis-overparameterization'] },
+        ],
+      },
+      {
+        name: 'deep learning',
+        tools: [
+          { name: 'PyTorch', projects: ['bachelor-thesis-overparameterization'] },
+          { name: 'Flax', projects: ['cifar10-mlp-vs-cnn'] },
+        ],
+      },
+      {
+        name: 'NLP',
+        tools: [
+          { name: 'Sentence Transformers', projects: ['witt-email-topic-modeling'] },
+          { name: 'BERTopic', projects: ['witt-email-topic-modeling'] },
+          { name: 'HDBSCAN', projects: ['witt-email-topic-modeling'] },
+        ],
+      },
     ],
   },
   {
-    name: 'data & classic ML',
-    tools: [
-      { name: 'NumPy', projects: ['bachelor-thesis-overparameterization'] },
-      { name: 'scikit-learn', projects: ['bachelor-thesis-overparameterization'] },
-      { name: 'pandas', projects: ['bachelor-thesis-overparameterization'] },
+    name: 'C++',
+    groups: [
+      {
+        tools: [
+          { name: 'C++', projects: ['cpp-image-class', 'dfa-cpp', 'inova'] },
+          { name: 'SystemC', projects: ['inova'] },
+        ],
+      },
     ],
   },
   {
-    name: 'deep learning',
-    tools: [
-      { name: 'PyTorch', projects: ['bachelor-thesis-overparameterization'] },
-      { name: 'Flax', projects: ['cifar10-mlp-vs-cnn'] },
-    ],
-  },
-  {
-    name: 'NLP',
-    tools: [
-      { name: 'Sentence Transformers', projects: ['witt-email-topic-modeling'] },
-      { name: 'BERTopic', projects: ['witt-email-topic-modeling'] },
-      { name: 'HDBSCAN', projects: ['witt-email-topic-modeling'] },
-    ],
-  },
-  {
-    name: 'data platforms',
-    tools: [
-      { name: 'Splunk', projects: ['bmw-anomaly-detection'] },
-      { name: 'PostgreSQL', projects: [] },
-    ],
-  },
-  {
-    name: 'languages',
-    note: 'used directly',
-    kind: 'languages',
-    tools: [
-      { name: 'Python', projects: ['inova'] },
-      { name: 'C++', projects: ['inova', 'cpp-image-class', 'dfa-cpp'] },
+    name: 'platforms',
+    groups: [
+      {
+        tools: [
+          { name: 'Splunk', projects: ['bmw-anomaly-detection'] },
+          { name: 'PostgreSQL', projects: [] },
+        ],
+      },
     ],
   },
 ];

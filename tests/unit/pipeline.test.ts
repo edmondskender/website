@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildPipeline, shortPeriod, NODE_H, type Target } from '../../src/lib/pipeline';
-import { toolGroups, extraTargets } from '../../src/data/skills';
+import { toolSections, extraTargets } from '../../src/data/skills';
 
 const target = (id: string): Target => ({ id, label: id, title: id, period: '2025', href: `/work/${id}/` });
 
 const input = (ids: string[]) => ({
-  groups: toolGroups,
+  sections: toolSections,
   targets: [...ids.map(target), ...extraTargets],
 });
 
@@ -42,10 +42,11 @@ describe('buildPipeline', () => {
     expect(edges).toContainEqual(expect.objectContaining({ from: 'BERTopic', to: 'witt-email-topic-modeling' }));
   });
 
-  it('draws no Python fan: Python only links to work it was used in directly', () => {
-    const { edges } = buildPipeline(input(published));
-    expect(edges.filter((e) => e.from === 'Python').map((e) => e.to)).toEqual(['inova']);
-    expect(edges.some((e) => e.to === 'Python')).toBe(false);
+  it('shows Python as a section, not as a node with a fan of edges', () => {
+    const { nodes, edges, sections } = buildPipeline(input(published));
+    expect(sections.map((s) => s.name)).toEqual(['Python', 'C++', 'platforms']);
+    expect(nodes.some((n) => n.id === 'Python')).toBe(false);
+    expect(edges.filter((e) => e.to === 'inova').map((e) => e.from)).toEqual(['C++', 'SystemC']);
   });
 
   it('draws every edge without crossings for the real data', () => {
@@ -79,14 +80,17 @@ describe('buildPipeline', () => {
     }
   });
 
-  it('keeps every tool inside the span of its group', () => {
-    const { nodes, groups } = buildPipeline(input(published));
-    toolGroups.forEach((g, i) => {
-      for (const t of g.tools) {
-        const n = nodes.find((m) => m.id === t.name)!;
-        expect(n.y).toBeGreaterThanOrEqual(groups[i].top);
-        expect(n.y).toBeLessThanOrEqual(groups[i].bottom);
-      }
+  it('keeps every tool inside the span of its group and its section', () => {
+    const { nodes, groups, sections } = buildPipeline(input(published));
+    const named = toolSections.flatMap((s) => s.groups).filter((g) => g.name);
+    expect(groups.map((g) => g.name)).toEqual(named.map((g) => g.name));
+    const inside = (y: number, span: { top: number; bottom: number }) => y >= span.top && y <= span.bottom;
+    named.forEach((g, i) => {
+      for (const t of g.tools) expect(inside(nodes.find((m) => m.id === t.name)!.y, groups[i]), t.name).toBe(true);
+    });
+    toolSections.forEach((s, i) => {
+      for (const t of s.groups.flatMap((g) => g.tools))
+        expect(inside(nodes.find((m) => m.id === t.name)!.y, sections[i]), t.name).toBe(true);
     });
   });
 });
