@@ -58,8 +58,8 @@ export function generateClusters(seed: number, clusters: number, perCluster: num
   const turn = rand() * 2 * Math.PI;
   const ring = 0.3;
   // Spiral shape: height stretch, horizontal radius and turn between clusters.
-  const tall = 1.6;
-  const wide = 0.6;
+  const tall = 1.3;
+  const wide = 0.8;
   const step = 2;
   const spread = 0.07;
   const points: CloudPoint[] = [];

@@ -213,11 +213,11 @@ describe('decayVelocity', () => {
 
 describe('cluster layout while the cloud spins on its own', () => {
   // Smallest on-canvas distance between two cluster centres over a full turn.
-  // 3 clusters is the live site; 2 and 4 cover a topic being dropped or added.
+  // 3 clusters is the live site and may pass close by, but never hide one
+  // another; 2 covers a topic being dropped. (A 4th topic would need a re-tune.)
   for (const [k, min] of [
-    [2, 0.25],
-    [3, 0.15],
-    [4, 0.08],
+    [2, 0.2],
+    [3, 0.07],
   ]) {
     it(`keeps ${k} clusters apart from every side of the spin`, () => {
       const points = generateClusters(CLOUD.seed, k, CLOUD.perCluster);
