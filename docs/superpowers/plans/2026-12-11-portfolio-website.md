@@ -25,7 +25,7 @@
 - Contact: `skender.edmond@gmail.com`, `https://www.linkedin.com/in/edmond-skender-635807223`, `https://github.com/edmondskender`.
 - Availability line verbatim: `M.Sc. Data Science student – open to working student roles and selected full-time opportunities.`
 - Role line verbatim: `Data Scientist & ML Engineer`; location line: `M.Sc. Data Science · Regensburg`.
-- No invented numbers or metrics: a card `metric` is a fact from the sources (e.g. `9 months`, `real-time`) or omitted.
+- No invented numbers or metrics: a card `metric` is a fact from the sources (e.g. `8 months`, `real-time`) or omitted.
 - No confidential company detail beyond what is in the CV, references, or old site.
 - No requests to third-party hosts at runtime (no Google Fonts, no CDNs, no analytics).
 - One accent colour; text contrast ≥ WCAG AA (4.5:1) on the background.
@@ -98,7 +98,7 @@
 **Interfaces:**
 - Consumes: Task 2 schema. Body sections for featured projects, as `##` headings exactly: `Context`, `Problem`, `Approach`, `Outcome`, `Stack`.
 
-- [ ] **Step 1:** Write featured bodies in concise English from sources: BMW and UKR and Inova from old site pages `/projects/1..3` + references; Schula from GitHub `DominikHommer/Schula` README (`gh api repos/DominikHommer/Schula/readme`) + CV; thesis from CV line (+ `~/GoogleDrive/BA_DRUCKEXEMPLAR.pdf` abstract only). Witt body: one line `Content coming soon.` Metrics only factual: BMW `9 months`, UKR `real-time`, others omit unless a source states a number.
+- [ ] **Step 1:** Write featured bodies in concise English from sources: BMW and UKR and Inova from old site pages `/projects/1..3` + references; Schula from GitHub `DominikHommer/Schula` README (`gh api repos/DominikHommer/Schula/readme`) + CV; thesis from CV line (+ `~/GoogleDrive/BA_DRUCKEXEMPLAR.pdf` abstract only). Witt body: one line `Content coming soon.` Metrics only factual: BMW `8 months` (confirmed by Edmond: 08/2024–03/2025), UKR `real-time`, others omit unless a source states a number.
 - [ ] **Step 2:** Non-featured: frontmatter + 1–2 sentence body; `links` to public repos only (`image-cpp`, `MLP-Pytorch` if it is the CIFAR work — check README; Gitea tool repo is private → no link).
 - [ ] **Step 3:** `npx astro check && npm run build` → 0 errors.
 - [ ] **Step 4:** Commit `content: add project write-ups`.

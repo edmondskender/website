@@ -5,14 +5,14 @@ period: 08/2024 – 03/2025
 summary: Adaptive, device-specific thresholds and alerting on live sensor data from connected conveyor systems to catch faults early and minimise downtime.
 tags: [Splunk SPL, anomaly detection, dashboards, alerting]
 filter: time series
-metric: 9 months
+metric: 8 months
 featured: true
 order: 1
 ---
 
 ## Context
 
-Nine-month internship in the Predictive Maintenance team (control, connection technology and maintenance digitalisation) at BMW Group's Regensburg plant.
+Eight-month internship in the Predictive Maintenance team (control, connection technology and maintenance digitalisation) at BMW Group's Regensburg plant.
 
 ## Problem
 
