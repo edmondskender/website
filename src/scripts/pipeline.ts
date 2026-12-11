@@ -59,7 +59,7 @@ if (svg && caption) {
       title.textContent = node.dataset.title ?? nameOf(id);
       parts.push(span('mono', node.dataset.period ?? ''), title, span('arrow', '←'), ...skills.map((s) => span('chip', s)));
     } else if (!work.length) {
-      parts.push(span('chip', id), span('mono', 'in the toolbox, no public project yet'));
+      parts.push(span('chip', id), span('mono', 'no public project yet'));
     } else {
       parts.push(span('chip', id), span('arrow', '→'), document.createTextNode(work.map(nameOf).join(' · ')));
     }
@@ -104,7 +104,7 @@ if (svg && caption) {
         dot.setAttribute('class', 'pipe__pulse');
         dot.style.opacity = '0';
         layer.appendChild(dot);
-        const t0 = performance.now() + (colOf(e.from) === 0 ? 0 : 220) + (i % 5) * 25;
+        const t0 = performance.now() + (i % 5) * 25;
         const step = (now: number) => {
           const t = (now - t0) / 550;
           if (t > 1) return dot.remove();

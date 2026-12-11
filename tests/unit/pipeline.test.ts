@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildPipeline, shortPeriod, NODE_H, type Target } from '../../src/lib/pipeline';
-import { languages, tools, directUse, extraTargets } from '../../src/data/skills';
+import { toolGroups, extraTargets } from '../../src/data/skills';
 
 const target = (id: string): Target => ({ id, label: id, title: id, period: '2025', href: `/work/${id}/` });
 
 const input = (ids: string[]) => ({
-  languages,
-  tools,
-  directUse,
+  groups: toolGroups,
   targets: [...ids.map(target), ...extraTargets],
 });
 
@@ -32,24 +30,29 @@ describe('shortPeriod', () => {
 describe('buildPipeline', () => {
   const withoutWitt = published.filter((id) => id !== 'witt-email-topic-modeling');
 
-  it('puts a tool whose only project is a draft into the toolbox', () => {
+  it('marks a tool whose only project is a draft as idle and leaves the draft out', () => {
     const { nodes } = buildPipeline(input(withoutWitt));
     expect(nodes.find((n) => n.id === 'BERTopic')?.idle).toBe(true);
     expect(nodes.some((n) => n.id === 'witt-email-topic-modeling')).toBe(false);
   });
 
-  it('moves the tool out of the toolbox once its project is published', () => {
+  it('links the tool once its project is published', () => {
     const { nodes, edges } = buildPipeline(input(published));
     expect(nodes.find((n) => n.id === 'BERTopic')?.idle).toBeFalsy();
     expect(edges).toContainEqual(expect.objectContaining({ from: 'BERTopic', to: 'witt-email-topic-modeling' }));
   });
 
-  it('draws tool → work edges without crossings for the real data', () => {
+  it('draws no Python fan: Python only links to work it was used in directly', () => {
+    const { edges } = buildPipeline(input(published));
+    expect(edges.filter((e) => e.from === 'Python').map((e) => e.to)).toEqual(['inova']);
+    expect(edges.some((e) => e.to === 'Python')).toBe(false);
+  });
+
+  it('draws every edge without crossings for the real data', () => {
     const { nodes, edges } = buildPipeline(input(published));
     const y = (id: string) => nodes.find((n) => n.id === id)!.y;
-    const toWork = edges.filter((e) => nodes.find((n) => n.id === e.from)?.col === 1);
-    for (const a of toWork) {
-      for (const b of toWork) {
+    for (const a of edges) {
+      for (const b of edges) {
         // Two edges cross if their ends swap order between the columns.
         expect((y(a.from) - y(b.from)) * (y(a.to) - y(b.to)), `${a.from}→${a.to} × ${b.from}→${b.to}`).toBeGreaterThanOrEqual(0);
       }
@@ -67,17 +70,20 @@ describe('buildPipeline', () => {
 
   it('never overlaps two nodes in a column', () => {
     const { nodes } = buildPipeline(input(published));
-    for (const col of [0, 1, 2]) {
+    for (const col of [1, 2]) {
       const ys = nodes.filter((n) => n.col === col).map((n) => n.y).sort((a, b) => a - b);
       ys.slice(1).forEach((y, i) => expect(y - ys[i]).toBeGreaterThanOrEqual(NODE_H + 4));
     }
   });
 
-  it('keeps work that only uses a language below every tool', () => {
-    const { nodes } = buildPipeline(input(published));
-    const lowestTool = Math.max(...nodes.filter((n) => n.col === 1).map((n) => n.y));
-    for (const id of ['inova', 'cpp-image-class', 'dfa-cpp']) {
-      expect(nodes.find((n) => n.id === id)!.y).toBeGreaterThan(lowestTool);
-    }
+  it('keeps every tool inside the span of its group', () => {
+    const { nodes, groups } = buildPipeline(input(published));
+    toolGroups.forEach((g, i) => {
+      for (const t of g.tools) {
+        const n = nodes.find((m) => m.id === t.name)!;
+        expect(n.y).toBeGreaterThanOrEqual(groups[i].top);
+        expect(n.y).toBeLessThanOrEqual(groups[i].bottom);
+      }
+    });
   });
 });

@@ -1,10 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import { visibleProjects } from '../lib/projects';
-import { buildPipeline, NODE_H, VIEW_W, type Target } from '../lib/pipeline';
-import { languages, tools, extraTargets, directUse, projectLabels, spokenLanguages } from '../data/skills';
+import { buildPipeline, BRACKET_X, GROUP_X, NODE_H, VIEW_W, type Target } from '../lib/pipeline';
+import { toolGroups, extraTargets, projectLabels, spokenLanguages } from '../data/skills';
 
-// Drafts are not visible, so their tools land in the toolbox until they are published.
+// Drafts are not visible, so their tools are drawn dashed until they are published.
 const projects = visibleProjects(await getCollection('projects'));
 const targets: Target[] = [
   ...projects.map((p) => ({
@@ -17,7 +17,7 @@ const targets: Target[] = [
   })),
   ...extraTargets,
 ];
-const { nodes, edges, height, labels } = buildPipeline({ languages, tools, targets, directUse });
+const { nodes, edges, groups, height, labels } = buildPipeline({ groups: toolGroups, targets });
 const summary = nodes
   .filter((n) => n.col === 1)
   .map((n) => {
@@ -29,7 +29,7 @@ const summary = nodes
 <section class="section container" aria-labelledby="skills-title">
   <div class="section__head">
     <h2 id="skills-title">Skills <span class="skills__sub">→ work</span></h2>
-    <p class="skills__lede">From languages to libraries to the work they ended up in.</p>
+    <p class="skills__lede">Libraries and tools, grouped, and the work they ended up in. Python unless noted.</p>
   </div>
   <div class="pipe-scroll">
     <svg
@@ -42,9 +42,24 @@ const summary = nodes
     >
       {
         labels.map((l) => (
-          <text class={`pipe__label pipe__label--${l.kind}`} x={l.x} y={l.y}>
+          <text class="pipe__label" x={l.x} y={l.y}>
             {l.text}
           </text>
+        ))
+      }
+      {
+        groups.map((g) => (
+          <g class="pipe__group">
+            <line x1={BRACKET_X} x2={BRACKET_X} y1={g.top - NODE_H / 2 + 4} y2={g.bottom + NODE_H / 2 - 4} />
+            <text class="pipe__group-name" x={GROUP_X} y={g.top}>
+              {g.name}
+            </text>
+            {g.note && (
+              <text class="pipe__group-note" x={GROUP_X} y={g.top + 15}>
+                {g.note}
+              </text>
+            )}
+          </g>
         ))
       }
       <g class="pipe__edges" data-pipe-edges>
@@ -79,7 +94,7 @@ const summary = nodes
             </a>
           ) : (
             <g
-              class:list={['pipe__node', { 'pipe__node--lang': n.col === 0, 'pipe__node--idle': n.idle }]}
+              class:list={['pipe__node', { 'pipe__node--lang': n.lang, 'pipe__node--idle': n.idle }]}
               data-node={n.id}
               data-col={n.col}
               tabindex="0"
@@ -141,12 +156,19 @@ const summary = nodes
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .pipe__label--group,
-  .pipe__label--lane {
-    fill: #5b616b;
-    font-size: 10.5px;
+  .pipe__group line {
+    stroke: var(--border);
+    stroke-width: 1.5;
+  }
+  .pipe__group-name {
+    fill: var(--muted);
+    font-size: 11px;
     letter-spacing: 0.04em;
-    text-transform: none;
+  }
+  .pipe__group-note {
+    fill: #5b616b;
+    font-size: 10px;
+    letter-spacing: 0.04em;
   }
   .pipe__edge {
     fill: none;
