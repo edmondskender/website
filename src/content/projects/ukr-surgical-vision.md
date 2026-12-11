@@ -7,7 +7,7 @@ tags: [YOLO, OpenCV, CUDA, data augmentation]
 filter: computer vision
 metric: real-time
 featured: true
-order: 2
+order: 3
 ---
 
 ## Context

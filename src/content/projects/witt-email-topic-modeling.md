@@ -6,7 +6,7 @@ summary: Grouping customer-service e-mails by their reason with LLM summaries, e
 tags: [BERTopic, Sentence Transformers, UMAP, HDBSCAN, OpenAI API]
 filter: nlp
 featured: true
-order: 3
+order: 2
 ---
 
 ## Context
