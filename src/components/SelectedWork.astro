@@ -21,6 +21,7 @@ const filters = projectFilters(projects);
       }
     </div>
   </div>
+  <p class="visually-hidden" aria-live="polite" data-filter-status></p>
   <ul class="cards" role="list">
     {projects.map((p, i) => <ProjectCard id={p.id} data={p.data} wide={i < 2} />)}
   </ul>
@@ -65,3 +66,7 @@ const filters = projectFilters(projects);
     }
   }
 </style>
+
+<script>
+  import '../scripts/filter';
+</script>

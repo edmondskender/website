@@ -53,6 +53,6 @@ export function projectFilters(projects: ProjectEntry[]): ProjectFilter[] {
   return seen;
 }
 
-export function matchesFilter(project: ProjectEntry, active: string): boolean {
+export function matchesFilter(project: { data: { filter: string } }, active: string): boolean {
   return active === 'all' || project.data.filter === active;
 }

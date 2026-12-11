@@ -1,6 +1,16 @@
 ---
+import { getCollection } from 'astro:content';
 import { site } from '../data/site';
+import { featuredProjects, projectFilters } from '../lib/projects';
+import { CLOUD, clusterCentres, generateClusters, labelPosition } from '../lib/cloud';
 import Icon from './Icon.astro';
+
+// One cluster per topic of the featured projects; same data as the canvas.
+const topics = projectFilters(featuredProjects(await getCollection('projects')));
+const points = generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster);
+const labels = clusterCentres(points, topics.length).map((c, i) => ({ ...labelPosition(c), text: topics[i] }));
+const VIEW = 400;
+const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
 ---
 
 <section class="hero container" aria-labelledby="hero-title">
@@ -23,8 +33,18 @@ import Icon from './Icon.astro';
       </a>
     </div>
   </div>
-  <div class="hero__visual">
-    <canvas data-cloud aria-hidden="true"></canvas>
+  <div class="hero__visual" aria-hidden="true">
+    <svg class="hero__fallback" viewBox={`0 0 ${VIEW} ${VIEW}`} data-cloud-fallback>
+      {points.map((p) => <circle cx={toView(p.x).toFixed(1)} cy={toView(p.y).toFixed(1)} r="1.8" />)}
+      {
+        labels.map((l) => (
+          <text x={toView(l.x).toFixed(1)} y={toView(l.y).toFixed(1)} text-anchor="middle">
+            {l.text}
+          </text>
+        ))
+      }
+    </svg>
+    <canvas data-cloud data-topics={JSON.stringify(topics)}></canvas>
   </div>
 </section>
 
@@ -82,9 +102,24 @@ import Icon from './Icon.astro';
     max-width: 30rem;
     justify-self: end;
   }
-  .hero__visual canvas {
+  .hero__visual canvas,
+  .hero__fallback {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .hero__fallback circle {
+    fill: var(--muted);
+    opacity: 0.55;
+  }
+  .hero__fallback text {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .hero__visual.is-live .hero__fallback {
+    display: none;
   }
   @media (max-width: 720px) {
     .hero {
@@ -105,3 +140,7 @@ import Icon from './Icon.astro';
     }
   }
 </style>
+
+<script>
+  import '../scripts/cloud';
+</script>
