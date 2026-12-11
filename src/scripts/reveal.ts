@@ -14,7 +14,9 @@ if (!reduceMotion && sections.length) {
 
   for (const section of pending) {
     section.dataset.reveal = 'pending';
-    [...section.children].forEach((child, i) => (child as HTMLElement).style.setProperty('--reveal-i', String(i)));
+    [...section.children]
+      .filter((child) => !child.classList.contains('visually-hidden'))
+      .forEach((child, i) => (child as HTMLElement).style.setProperty('--reveal-i', String(i)));
     section.querySelectorAll<HTMLElement>('.cards > li').forEach((card, i) => {
       card.style.setProperty('--reveal-i', String(Math.min(1 + i * 0.6, 6)));
     });

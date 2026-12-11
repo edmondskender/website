@@ -1,5 +1,6 @@
 import { FILTER_EVENT, FILTER_REQUEST } from '../lib/events';
 import { matchesFilter } from '../lib/projects';
+import { goToSection } from './anchors';
 
 const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
 const cards = [...document.querySelectorAll<HTMLElement>('li[data-filter]')];
@@ -29,8 +30,8 @@ if (bar && cards.length) {
   // A click on a cluster in the hero cloud selects that topic and jumps to the work.
   document.addEventListener(FILTER_REQUEST, (event) => {
     apply((event as CustomEvent<{ filter: string }>).detail.filter);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('work')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    const work = document.getElementById('work');
+    if (work) goToSection(work, true);
   });
 
   bar.addEventListener('click', (event) => {

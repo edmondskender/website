@@ -1,4 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
+import { canvasMiddle, clusterCentresOnPage } from './helpers';
 
 const NAME = 'Edmond Skender';
 
@@ -191,5 +192,41 @@ test.describe('without JavaScript', () => {
     expect(await opacityOf(page, '#contact > h2')).toBe('1');
     await expect.poll(() => opacityOf(page, '.hero__actions')).toBe('1');
     await expect(page.locator('#hero-title .hero__letters')).toHaveText('Edmond Skender');
+  });
+});
+
+test.describe('review fixes', () => {
+  // Short enough that #work is clearly below the fold at load.
+  test.use({ viewport: { width: 1280, height: 600 } });
+
+  test('a click on a cloud cluster shows the work at once', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#work')).toHaveAttribute('data-reveal', 'pending');
+    await page.waitForTimeout(2600);
+    const middle = await canvasMiddle(page);
+    await page.mouse.move(middle.x, middle.y);
+    const target = (await clusterCentresOnPage(page)).find((c) => c.topic === 'computer vision')!;
+    await page.mouse.click(target.x, target.y);
+    await expect(page.locator('#work')).toHaveAttribute('data-reveal', 'instant');
+    expect(await opacityOf(page, '#work .cards > li:not([hidden])')).toBe('1');
+  });
+
+  test('cards are hidden once, not twice, and rise 14px', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#work')).toHaveAttribute('data-reveal', 'pending');
+    expect(await opacityOf(page, '#work > .cards')).toBe('1');
+    const card = await page
+      .locator('#work .cards > li')
+      .first()
+      .evaluate((el) => ({ opacity: getComputedStyle(el).opacity, transform: getComputedStyle(el).transform }));
+    expect(card).toEqual({ opacity: '0', transform: 'matrix(1, 0, 0, 1, 0, 14)' });
+  });
+
+  test('pending sections print', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#contact')).toHaveAttribute('data-reveal', 'pending');
+    await page.emulateMedia({ media: 'print' });
+    expect(await opacityOf(page, '#contact > h2')).toBe('1');
+    expect(await opacityOf(page, '#work .cards > li')).toBe('1');
   });
 });
