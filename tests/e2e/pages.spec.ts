@@ -27,7 +27,7 @@ test.describe('project detail page', () => {
     const hrefs = await page.locator('li[data-filter] a[href^="/work/"]').evaluateAll((as) =>
       as.map((a) => a.getAttribute('href')!),
     );
-    expect(hrefs.length).toBe(4);
+    expect(hrefs.length).toBe(5);
     for (const href of hrefs) {
       const res = await page.goto(href);
       expect(res?.status(), href).toBe(200);
@@ -46,23 +46,23 @@ test.describe('404', () => {
   });
 });
 
-test('the draft project has no page and is not in the sitemap', async ({ page, request }) => {
+test('the Witt project has a page and is in the sitemap', async ({ page, request }) => {
   const res = await page.goto('/work/witt-email-topic-modeling');
-  expect(res?.status()).toBe(404);
+  expect(res?.status()).toBe(200);
   const index = await (await request.get('/sitemap-index.xml')).text();
   const maps = [...index.matchAll(/<loc>[^<]*\/(sitemap-[^<]+\.xml)<\/loc>/g)].map((m) => m[1]);
   expect(maps.length).toBeGreaterThan(0);
   let all = '';
   for (const m of maps) all += await (await request.get(`/${m}`)).text();
   expect(all).toContain('/work/bmw-anomaly-detection/');
-  expect(all).not.toContain('witt');
+  expect(all).toContain('/work/witt-email-topic-modeling/');
 });
 
 test('card links are announced by their project title first', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('a.card');
   const titles = await page.locator('a.card .card__title').allTextContents();
-  expect(titles.length).toBe(4);
+  expect(titles.length).toBe(5);
   for (let i = 0; i < titles.length; i++) {
     // The accessible name of a link is its text content in DOM order.
     const name = (await cards.nth(i).textContent())?.trim() ?? '';

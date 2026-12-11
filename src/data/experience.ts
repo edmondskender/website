@@ -13,7 +13,7 @@ export const experience: ExperienceItem[] = [
     role: 'Working Student, Data Science',
     org: 'Witt Gruppe, Weiden',
     kind: 'work',
-    text: 'Analysis and clustering of customer e-mail texts using unsupervised learning.',
+    text: 'Clustering customer-service e-mails with LLM summaries, embeddings and BERTopic to detect customer problems and trends early.',
   },
   {
     period: '10/2026 – present',

@@ -11,7 +11,7 @@ order: 5
 
 ## Context
 
-Bachelor thesis in Artificial Intelligence and Data Science at OTH Regensburg: *Experimental Investigation of Model Complexity, Interpolation, and Generalization in Overparameterized Machine Learning Models.*
+Bachelor thesis in Artificial Intelligence and Data Science at OTH Regensburg: *Experimental Investigation of Model Complexity, Interpolation, and Generalization in Overparameterized Machine Learning Models.* Graded 1.3 (German scale).
 
 ## Problem
 
@@ -31,4 +31,4 @@ Classical intuition says that models with more parameters than data points shoul
 
 ## Stack
 
-Python, NumPy, PyTorch, scikit-learn, Matplotlib.
+Python, NumPy, pandas, PyTorch, scikit-learn, Matplotlib.

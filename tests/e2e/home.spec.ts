@@ -49,7 +49,8 @@ test.describe('hero cloud motion', () => {
     await expect(page.locator('.hero__visual.is-live')).toBeAttached();
     const ink = await inkAtLabels(page);
     expect(ink.length).toBeGreaterThan(0);
-    for (const n of ink) expect(n).toBeGreaterThan(60);
+    // A short label such as "nlp" leaves about 60 inked pixels, an empty spot 0.
+    for (const n of ink) expect(n).toBeGreaterThan(40);
   });
 });
 
@@ -224,7 +225,7 @@ test.describe('without JavaScript', () => {
 
   test('shows all featured projects, hides the chips and keeps a static cloud', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('li[data-filter]:visible')).toHaveCount(4);
+    await expect(page.locator('li[data-filter]:visible')).toHaveCount(5);
     await expect(page.locator('[data-filter-bar]')).toBeHidden();
     const fallback = page.locator('[data-cloud-fallback]');
     await expect(fallback).toBeVisible();
@@ -315,8 +316,7 @@ test.describe('small tablet (600 px, touch)', () => {
   });
 });
 
-test('the draft project leaks nowhere on the home page', async ({ page }) => {
+test('the Witt project is linked from the home page', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('a[href*="witt"]')).toHaveCount(0);
-  expect(await page.content()).not.toContain('Topic Modeling of Customer E-Mails');
+  await expect(page.locator('a.card[href*="witt-email-topic-modeling"]')).toHaveCount(1);
 });

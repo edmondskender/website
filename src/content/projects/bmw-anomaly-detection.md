@@ -31,4 +31,4 @@ A monitoring setup with dashboards and automated alerts that surfaces deviations
 
 ## Stack
 
-Splunk (SPL), statistical analysis, data visualisation, Microsoft Azure.
+Splunk (SPL), statistical analysis, data visualisation.

@@ -56,8 +56,9 @@ describe('dist output', () => {
     }
   });
 
-  it('does not publish the draft Witt project', () => {
-    for (const f of checked) expect(read(f), f).not.toContain('witt-email-topic-modeling');
+  it('publishes the Witt project and drops the removed food-waste concept', () => {
+    expect(existsSync(join(DIST, 'work/witt-email-topic-modeling/index.html'))).toBe(true);
+    for (const f of checked) expect(read(f), f).not.toContain('Food-Waste');
   });
 
   it('home page has contact links, availability and the CV link', () => {
