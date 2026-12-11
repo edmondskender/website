@@ -123,6 +123,14 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
   .hero__visual.is-live .hero__fallback {
     display: none;
   }
+  /* With JS and motion, the canvas assembles from noise: showing the finished
+     fallback first would flash the end state. Reduced motion draws the same
+     picture as the fallback, so it may stay until the canvas takes over. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero__fallback {
+      display: none;
+    }
+  }
   @media (max-width: 720px) {
     .hero {
       grid-template-columns: minmax(0, 1fr);

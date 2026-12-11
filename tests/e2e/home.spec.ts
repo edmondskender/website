@@ -10,6 +10,20 @@ test.describe('hero cloud motion', () => {
     expect(await canvasSnapshot(page)).not.toBe(a);
   });
 
+  test('never flashes the finished fallback before the assembly when the script loads late', async ({ page }) => {
+    await page.route('**/_astro/*.js', async (route) => {
+      await new Promise((r) => setTimeout(r, 1200));
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    const fallback = page.locator('[data-cloud-fallback]');
+    await fallback.waitFor({ state: 'attached' });
+    for (let i = 0; i < 6; i++) {
+      expect(await fallback.isVisible()).toBe(false);
+      await page.waitForTimeout(150);
+    }
+  });
+
   test('renders one static frame with prefers-reduced-motion: reduce', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');

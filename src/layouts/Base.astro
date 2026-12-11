@@ -14,6 +14,9 @@ const { title, description, ogImage = '/og.png' } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Marks JS before first paint, so the hero can skip its static cloud
+         instead of flashing it before the animated one takes over. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
