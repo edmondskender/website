@@ -19,18 +19,17 @@ export interface Tool {
 /** Tools that end up in public work come first, in an order that keeps edges parallel. */
 export const tools: Tool[] = [
   { name: 'YOLO', language: 'Python', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
-  {
-    name: 'PyTorch',
-    language: 'Python',
-    projects: ['bachelor-thesis-overparameterization'],
-  },
+  { name: 'CUDA', language: 'Python', projects: ['ukr-surgical-vision'] },
+  { name: 'PyTorch', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
   { name: 'NumPy', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
   { name: 'scikit-learn', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
   { name: 'pandas', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
+  { name: 'JAX', language: 'Python', projects: ['cifar10-mlp-vs-cnn'] },
   { name: 'Flax', language: 'Python', projects: ['cifar10-mlp-vs-cnn'] },
+  { name: 'OpenAI API', language: 'Python', projects: ['witt-email-topic-modeling'] },
+  { name: 'Sentence Transformers', language: 'Python', projects: ['witt-email-topic-modeling'] },
   { name: 'BERTopic', language: 'Python', projects: ['witt-email-topic-modeling'] },
   { name: 'HDBSCAN', language: 'Python', projects: ['witt-email-topic-modeling'] },
-  { name: 'Sentence Transformers', language: 'Python', projects: ['witt-email-topic-modeling'] },
   // No language edge, so it sits last and Python's edges stay one block.
   { name: 'Splunk', projects: ['bmw-anomaly-detection'] },
   { name: 'PostgreSQL', projects: [] },
