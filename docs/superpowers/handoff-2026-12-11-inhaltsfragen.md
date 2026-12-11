@@ -58,14 +58,14 @@ Edmond fragen: Stimmen die Jahre? Reine Jahreszahlen im YAML **immer quoten** (`
 
 ## Wenn sich etwas ändert, das auch im CV steht
 
-Stand 2026-12-11 abends: Der öffentliche CV `public/cv-edmond-skender.pdf` wird nicht mehr aus `referenzen/` bereinigt, sondern von `scripts/build_cv.py` aus Text erzeugt (Inhalt steht im Skript, Schrift Geist wie auf der Seite). `scripts/redact_cv.py` ist entfernt. Ändern sich Daten, die auch im CV stehen: Skript anpassen, dann
+Stand 2026-12-11 spät: Beide CVs entstehen aus den Website-Daten. `scripts/cv-data.ts` liest `src/data/{site,experience,skills,cv}.ts` und die Projektdateien, `scripts/build_cv.py` setzt daraus die PDFs (Geist). Jedes lokale `npm run build` baut sie vorher neu (`prebuild` → `scripts/cv.ts`): Englisch nach `public/cv-edmond-skender.pdf`, Deutsch git-ignoriert nach `referenzen/cv_edmond_skender_de.pdf`, plus Kopien laut git-ignorierter `referenzen/cv-copy.txt`. Netlify hat kein `.venv` und nimmt die committete PDF, also nach Änderungen die neu gebaute PDF mitcommitten (`npm run test:cv` schlägt sonst fehl).
 
-```
-.venv/bin/python -I scripts/build_cv.py
-npm run test:cv
-```
+- Werdegang: `src/data/experience.ts` (`cv` = CV-Bullets, `de` = deutsche Fassung).
+- Projekte auf dem CV: `src/data/cv.ts` (Reihenfolge, Stack, deutsche Texte); Titel, Zeitraum und Summary kommen aus der Projektdatei.
+- Skills: `src/data/skills.ts` (`de` je Gruppe und Sprache).
+- Fehlt ein deutscher Text, bricht der Build mit einer Liste ab.
 
-Deutsche Fassung: `.venv/bin/python -I scripts/build_cv.py --lang de` (landet git-ignoriert in `referenzen/cv_edmond_skender_de.pdf`). `test:cv` prüft, dass jeder Eintrag aus `src/data/experience.ts` im CV steht und das PDF zum Skript passt. Eine private Fassung mit weiteren Kontaktdaten nur nach `referenzen/` schreiben: `.venv/bin/python -I scripts/build_cv.py referenzen/<datei>.pdf --contact "<zeile>"`.
+Eine private Fassung mit weiteren Kontaktdaten nur nach `referenzen/`: `.venv/bin/python -I scripts/build_cv.py referenzen/<datei>.pdf [--lang de] --contact "<zeile>"`.
 
 ## Prüfen und veröffentlichen
 

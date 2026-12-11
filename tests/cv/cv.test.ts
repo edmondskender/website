@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { site } from '../../src/data/site';
 import { experience } from '../../src/data/experience';
+import { cvProjects } from '../../src/data/cv';
+import { toolSections } from '../../src/data/skills';
 
 const OUT = `public${site.cvPath}`;
 
@@ -60,6 +62,15 @@ describe('public CV', () => {
       expect(text, e.role).toContain(e.role);
       expect(text, e.role).toContain(e.period);
     }
+  });
+
+  it('lists the CV projects under their website titles, and every tool from the skills graph', () => {
+    const text = inspect(OUT).pages.join('\n').replace(/\s+/g, ' ');
+    for (const { id } of cvProjects) {
+      const title = readFileSync(`src/content/projects/${id}.md`, 'utf8').match(/^title: (.+)$/m)![1];
+      expect(text, id).toContain(title);
+    }
+    for (const t of toolSections.flatMap((s) => s.groups.flatMap((g) => g.tools))) expect(text, t.name).toContain(t.name);
   });
 
   it('is up to date with scripts/build_cv.py', () => {

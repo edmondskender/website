@@ -16,11 +16,15 @@ export interface Tool {
 export interface ToolGroup {
   /** Left out when the section already says it all. */
   name?: string;
+  /** German label for the CV, when there is a name. */
+  de?: string;
   tools: Tool[];
 }
 
 export interface ToolSection {
   name: string;
+  /** German label for the CV. */
+  de: string;
   groups: ToolGroup[];
 }
 
@@ -28,9 +32,11 @@ export interface ToolSection {
 export const toolSections: ToolSection[] = [
   {
     name: 'Python',
+    de: 'Python',
     groups: [
       {
         name: 'computer vision',
+        de: 'Computer Vision',
         tools: [
           { name: 'YOLO', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
           { name: 'OpenCV', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
@@ -39,6 +45,7 @@ export const toolSections: ToolSection[] = [
       },
       {
         name: 'data & classic ML',
+        de: 'Daten & klass. ML',
         tools: [
           { name: 'NumPy', projects: ['bachelor-thesis-overparameterization'] },
           { name: 'scikit-learn', projects: ['bachelor-thesis-overparameterization'] },
@@ -47,6 +54,7 @@ export const toolSections: ToolSection[] = [
       },
       {
         name: 'deep learning',
+        de: 'Deep Learning',
         tools: [
           { name: 'PyTorch', projects: ['bachelor-thesis-overparameterization'] },
           { name: 'Flax', projects: ['cifar10-mlp-vs-cnn'] },
@@ -54,6 +62,7 @@ export const toolSections: ToolSection[] = [
       },
       {
         name: 'NLP',
+        de: 'NLP',
         tools: [
           { name: 'Sentence Transformers', projects: ['witt-email-topic-modeling'] },
           { name: 'BERTopic', projects: ['witt-email-topic-modeling'] },
@@ -64,6 +73,7 @@ export const toolSections: ToolSection[] = [
   },
   {
     name: 'C++',
+    de: 'C++',
     groups: [
       {
         tools: [
@@ -75,6 +85,7 @@ export const toolSections: ToolSection[] = [
   },
   {
     name: 'platforms',
+    de: 'Plattformen',
     groups: [
       {
         tools: [
@@ -118,7 +129,7 @@ export const projectLabels: Record<string, string> = {
 };
 
 export const spokenLanguages = [
-  { name: 'German', level: 'native' },
-  { name: 'English', level: 'very good' },
-  { name: 'Albanian', level: 'good' },
+  { name: 'German', level: 'native', de: 'Deutsch (Muttersprache)' },
+  { name: 'English', level: 'very good', de: 'Englisch (sehr gut)' },
+  { name: 'Albanian', level: 'good', de: 'Albanisch (gut)' },
 ];

@@ -1,21 +1,30 @@
-"""Build the CV from the content below, in English or German.
+"""Build both CVs from the website's own data.
 
-Usage: .venv/bin/python -I scripts/build_cv.py [out.pdf] [--lang de] [--contact "line"]
+Usage:
+  .venv/bin/python -I scripts/build_cv.py                 # both CVs, default places
+  .venv/bin/python -I scripts/build_cv.py out.pdf [--lang de] [--contact "line"]
 
-English (default) goes to public/cv-edmond-skender.pdf, the file the website
-offers. German goes to the git-ignored referenzen/cv_edmond_skender_de.pdf.
+All content comes from scripts/cv-data.ts, which reads src/data/{site,
+experience,skills,cv}.ts and the project files; nothing is written here. Run
+by itself before every local `npm run build` (prebuild, scripts/cv.ts).
 
-The content mirrors the website (src/data/*.ts and src/content/projects) and
-is the single source of the CV. The public header carries only city, e-mail
-and links. For a private copy with more contact details, pass them with
---contact and write it to the git-ignored referenzen/ folder; never put them
-in this file.
+Default places: English to public/cv-edmond-skender.pdf (the file the website
+offers), German to the git-ignored referenzen/cv_edmond_skender_de.pdf. If the
+git-ignored referenzen/cv-copy.txt exists, each line "<lang> <path>" copies
+that CV there too (e.g. into an applications folder).
+
+The public header carries only city, e-mail and links. For a private copy with
+more contact details, pass them with --contact and write it to referenzen/;
+never put them in tracked files.
 
 Typeset with PyMuPDF's Story (HTML + CSS) in Geist, the website's font, taken
 from the @fontsource packages in node_modules (WOFF, unpacked here to TTF).
 """
 
+import json
+import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import zlib
@@ -25,255 +34,88 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "public/cv-edmond-skender.pdf"
+OUT = {"en": ROOT / "public/cv-edmond-skender.pdf", "de": ROOT / "referenzen/cv_edmond_skender_de.pdf"}
+COPY_LIST = ROOT / "referenzen/cv-copy.txt"
 
-NAME = "Edmond Skender"
-ROLE = "Data Scientist & ML Engineer"
-EMAIL = "skender.edmond@gmail.com"
-LINKS = [
-    ("Regensburg", None),
-    (EMAIL, f"mailto:{EMAIL}"),
-    ("edmondskender.netlify.app", "https://edmondskender.netlify.app"),
-    ("GitHub", "https://github.com/edmondskender"),
-    ("LinkedIn", "https://www.linkedin.com/in/edmond-skender-635807223"),
-]
-
-EXPERIENCE = [
-    (
-        "10/2026 – present",
-        "Working Student, Data Science",
-        "Witt Gruppe, Weiden",
-        [
-            "Grouping customer-service e-mails by their reason to spot customer problems and trends early.",
-            "Cleaned the e-mails and masked personal data; summarised each one with an OpenAI model via the "
-            "company's Azure API and embedded the summaries, comparing Azure and local Sentence Transformers models.",
-            "Clustered with BERTopic, UMAP and HDBSCAN at coarse, medium and fine levels and evaluated cluster "
-            "stability across the hierarchy; results presented weekly to customer service.",
-        ],
-    ),
-    (
-        "03/2026 – 08/2026",
-        "Tutor, Programming with Python",
-        "OTH Regensburg",
-        ["Taught Python fundamentals as well as NumPy, pandas and scikit-learn."],
-    ),
-    (
-        "04/2025 – 09/2025",
-        "Working Student, System Engineering",
-        "Inova Semiconductors, Munich",
-        [
-            "System engineering of microchips with C++ and SystemC.",
-            "Built a Python CLI that migrates issues, comments and attachments from Gitea to GitLab via their "
-            "REST APIs, safely restartable thanks to duplicate detection and upload caching.",
-        ],
-    ),
-    (
-        "08/2024 – 03/2025",
-        "Intern, Predictive Maintenance",
-        "BMW Group, Regensburg",
-        [
-            "Analysed active-current and barcode-quality data from connected conveyor systems in Splunk.",
-            "Replaced static limits with device-specific, rolling thresholds computed in Splunk SPL.",
-            "Built monitoring dashboards and automated alerts to catch faults early and minimise downtime.",
-        ],
-    ),
-    (
-        "03/2024 – 12/2024",
-        "Student Assistant, Artificial Intelligence",
-        "University Hospital Regensburg",
-        [
-            "Feasibility study on real-time detection of anatomical structures for laparoscopic surgery.",
-            "Trained YOLO models on annotated datasets and ran live detection on video with CUDA and OpenCV.",
-        ],
-    ),
-]
-
-EDUCATION = [
-    ("10/2026 – present", "M.Sc. Data Science", "University of Regensburg", "Focus: Machine Learning and Statistics."),
-    (
-        "10/2022 – 09/2026",
-        "B.Sc. Artificial Intelligence and Data Science",
-        "OTH Regensburg",
-        "Expected grade: 2.0 (German scale). Bachelor thesis graded 1.3.",
-    ),
-    ("09/2019 – 08/2022", "Abitur (evening school)", "Abendgymnasium Regensburg", "General university entrance qualification."),
-]
-
-PROJECTS = [
-    (
-        "2026",
-        "Bachelor Thesis – Overparameterization & Generalization",
-        "OTH Regensburg · grade 1.3",
-        "Experimental study of model complexity, interpolation and generalization: double descent in ridgeless "
-        "regression and on MNIST with random Fourier features vs. MLPs.",
-        "Python, PyTorch, NumPy, scikit-learn, pandas",
-    ),
-    (
-        "2026",
-        "CIFAR-10 – MLP vs. CNN",
-        "M.Sc. course Modern Machine Learning",
-        "Ablation study from an MLP baseline (51.0%) to a compact, regularised CNN (82.6% test accuracy): "
-        "optimisers, depth, convolutional blocks, BatchNorm, Dropout and data augmentation, three seeds each.",
-        "JAX, Flax, Optax",
-    ),
-    (
-        "2025",
-        "Schula – Detecting Crossed-out Words in Handwriting",
-        "OTH Regensburg · team project of five",
-        "My part: annotated handwritten student texts and trained a YOLO detector for crossed-out words, placed "
-        "before OCR in a pipeline that matches answers to a marking scheme; it clearly improved OCR accuracy.",
-        "Python, YOLO, OpenCV",
-    ),
-    (
-        "2024",
-        "Custom Image Class and Finite Automaton in C++",
-        "github.com/edmondskender",
-        "An RGB image class with PNG loading and saving, pixel access, manual memory management and copy/move "
-        "semantics; a deterministic finite automaton loaded from a text file.",
-        "C++, png++, CMake",
-    ),
-]
-
-SKILLS = [
-    ("Computer vision", "YOLO, OpenCV, CUDA"),
-    ("Data & classic ML", "NumPy, scikit-learn, pandas"),
-    ("Deep learning", "PyTorch, Flax"),
-    ("NLP", "Sentence Transformers, BERTopic, HDBSCAN"),
-    ("C++", "C++, SystemC"),
-    ("Platforms", "Splunk, PostgreSQL"),
-    ("Languages", "German (native), English (very good), Albanian (good)"),
-]
-
-EXPERIENCE_DE = [
-    (
-        "seit 10/2026",
-        "Werkstudent Data Science",
-        "Witt Gruppe, Weiden",
-        [
-            "Gruppierung von Kundenservice-E-Mails nach ihrem Anliegen, um Kundenprobleme und Trends früh zu erkennen.",
-            "Bereinigung der E-Mails und Maskierung personenbezogener Daten; Zusammenfassung jeder E-Mail mit einem "
-            "OpenAI-Modell über die Azure-API des Unternehmens und Embedding der Zusammenfassungen, im Vergleich von "
-            "Azure- und lokalen Sentence-Transformers-Modellen.",
-            "Clustering mit BERTopic, UMAP und HDBSCAN in grober, mittlerer und feiner Granularität sowie Bewertung der "
-            "Cluster-Stabilität über die Hierarchie; wöchentliche Präsentation der Ergebnisse im Kundenservice.",
-        ],
-    ),
-    (
-        "03/2026 – 08/2026",
-        "Tutor Programmierung mit Python",
-        "OTH Regensburg",
-        ["Vermittlung von Python-Grundlagen sowie NumPy, pandas und scikit-learn."],
-    ),
-    (
-        "04/2025 – 09/2025",
-        "Werkstudent System Engineering",
-        "Inova Semiconductors, München",
-        [
-            "System Engineering von Mikrochips mit C++ und SystemC.",
-            "Entwicklung eines Python-CLI-Tools, das Issues, Kommentare und Anhänge über die REST-APIs von Gitea nach "
-            "GitLab migriert und dank Duplikaterkennung und Upload-Cache sicher neu gestartet werden kann.",
-        ],
-    ),
-    (
-        "08/2024 – 03/2025",
-        "Praktikant Predictive Maintenance",
-        "BMW Group, Regensburg",
-        [
-            "Analyse von Wirkstrom- und Barcode-Qualitätsdaten vernetzter Förderanlagen in Splunk.",
-            "Ablösung statischer Grenzwerte durch gerätespezifische, gleitende Schwellwerte, berechnet in Splunk SPL.",
-            "Aufbau von Monitoring-Dashboards und automatisierten Alarmen, um Störungen früh zu erkennen und "
-            "Stillstandszeiten zu minimieren.",
-        ],
-    ),
-    (
-        "03/2024 – 12/2024",
-        "Studentische Hilfskraft Künstliche Intelligenz",
-        "Universitätsklinikum Regensburg",
-        [
-            "Machbarkeitsstudie zur Echtzeit-Erkennung anatomischer Strukturen für die laparoskopische Chirurgie.",
-            "Training von YOLO-Modellen auf annotierten Datensätzen und Live-Erkennung auf Videos mit CUDA und OpenCV.",
-        ],
-    ),
-]
-
-EDUCATION_DE = [
-    ("seit 10/2026", "M.Sc. Data Science", "Universität Regensburg", "Schwerpunkt: Machine Learning und Statistik."),
-    (
-        "10/2022 – 09/2026",
-        "B.Sc. Künstliche Intelligenz und Data Science",
-        "OTH Regensburg",
-        "Voraussichtliche Note: 2,0. Bachelorarbeit mit 1,3 bewertet.",
-    ),
-    ("09/2019 – 08/2022", "Allgemeine Hochschulreife (Abendgymnasium)", "Abendgymnasium Regensburg", ""),
-]
-
-PROJECTS_DE = [
-    (
-        "2026",
-        "Bachelorarbeit – Overparameterization & Generalization",
-        "OTH Regensburg · Note 1,3",
-        "Experimentelle Studie zu Modellkomplexität, Interpolation und Generalisierung: Double Descent bei "
-        "Ridgeless Regression sowie auf MNIST mit Random Fourier Features im Vergleich zu MLPs.",
-        "Python, PyTorch, NumPy, scikit-learn, pandas",
-    ),
-    (
-        "2026",
-        "CIFAR-10 – MLP vs. CNN",
-        "M.Sc.-Kurs Modern Machine Learning",
-        "Ablationsstudie von einer MLP-Baseline (51,0 %) bis zu einem kompakten, regularisierten CNN (82,6 % "
-        "Test-Accuracy): Optimierer, Tiefe, Convolutional-Blöcke, BatchNorm, Dropout und Data Augmentation, "
-        "jeweils mit drei Seeds.",
-        "JAX, Flax, Optax",
-    ),
-    (
-        "2025",
-        "Schula – Erkennung durchgestrichener Wörter in Handschrift",
-        "OTH Regensburg · Teamprojekt mit fünf Personen",
-        "Mein Teil: Annotation handschriftlicher Schülertexte und Training eines YOLO-Detektors für "
-        "durchgestrichene Wörter, der vor der OCR in einer Pipeline sitzt, die Antworten einem Erwartungshorizont "
-        "zuordnet; die OCR-Genauigkeit stieg dadurch deutlich.",
-        "Python, YOLO, OpenCV",
-    ),
-    (
-        "2024",
-        "Eigene Bildklasse und endlicher Automat in C++",
-        "github.com/edmondskender",
-        "Eine RGB-Bildklasse mit PNG-Laden und -Speichern, Pixelzugriff, manueller Speicherverwaltung sowie Copy- "
-        "und Move-Semantik; ein deterministischer endlicher Automat, der aus einer Textdatei geladen wird.",
-        "C++, png++, CMake",
-    ),
-]
-
-SKILLS_DE = [
-    ("Computer Vision", "YOLO, OpenCV, CUDA"),
-    ("Daten & klass. ML", "NumPy, scikit-learn, pandas"),
-    ("Deep Learning", "PyTorch, Flax"),
-    ("NLP", "Sentence Transformers, BERTopic, HDBSCAN"),
-    ("C++", "C++, SystemC"),
-    ("Plattformen", "Splunk, PostgreSQL"),
-    ("Sprachen", "Deutsch (Muttersprache), Englisch (sehr gut), Albanisch (gut)"),
-]
-
-CONTENT = {
-    "en": dict(
-        title="CV",
-        headings=("Experience", "Education", "Projects", "Skills"),
-        experience=EXPERIENCE,
-        education=EDUCATION,
-        projects=PROJECTS,
-        skills=SKILLS,
-        out=OUT,
-    ),
+LABELS = {
+    "en": dict(title="CV", headings=("Experience", "Education", "Projects", "Skills"), languages="Languages"),
     "de": dict(
         title="Lebenslauf",
         headings=("Berufserfahrung", "Ausbildung", "Projekte", "Kenntnisse"),
-        experience=EXPERIENCE_DE,
-        education=EDUCATION_DE,
-        projects=PROJECTS_DE,
-        skills=SKILLS_DE,
-        out=ROOT / "referenzen/cv_edmond_skender_de.pdf",
+        languages="Sprachen",
     ),
 }
+
+
+def load_data() -> dict:
+    out = subprocess.run(["node", "scripts/cv-data.ts"], cwd=ROOT, check=True, capture_output=True, text=True)
+    return json.loads(out.stdout)
+
+
+def check_german(d: dict) -> None:
+    """Every German text must exist: better a failed build than English in the German CV."""
+    missing = []
+    for e in d["experience"]:
+        de = e.get("de") or {}
+        if not de.get("role") or not de.get("org") or (de.get("cv") is None and de.get("text") is None):
+            missing.append(f"experience '{e['role']}' (src/data/experience.ts)")
+    for p in d["projects"]:
+        if not p.get("de", {}).get("title") or not p["de"].get("text"):
+            missing.append(f"project '{p['id']}' (src/data/cv.ts)")
+    for s in d["skills"]:
+        if not s.get("de"):
+            missing.append(f"skills group '{s['en']}' (src/data/skills.ts)")
+    for l in d["spokenLanguages"]:
+        if not l.get("de"):
+            missing.append(f"language '{l['name']}' (src/data/skills.ts)")
+    if missing:
+        sys.exit("German CV: missing German text for\n  " + "\n  ".join(missing))
+
+
+def content(d: dict, lang: str) -> dict:
+    """Rows for one language: experience, education, projects, skills."""
+    de = lang == "de"
+
+    def period(p: str) -> str:
+        return "seit " + p.removesuffix(" – present") if de and p.endswith(" – present") else p
+
+    work, education = [], []
+    for e in d["experience"]:
+        t = e["de"] if de else e
+        if e["kind"] == "work":
+            work.append((period(e["period"]), t["role"], t["org"], t.get("cv") or [t["text"]]))
+        else:
+            education.append((period(e["period"]), t["role"], t["org"], t.get("text") or ""))
+
+    projects = []
+    for p in d["projects"]:
+        year = p["period"].split()[-1][-4:]
+        if de:
+            t = p["de"]
+            projects.append((year, t["title"], t.get("org") or p.get("org") or "", t["text"], p["stack"]))
+        else:
+            en = p.get("en") or {}
+            projects.append(
+                (year, p["title"], en.get("org") or p.get("org") or "", en.get("text") or p["summary"], p["stack"])
+            )
+
+    skills = [((s["de"] if de else s["en"][0].upper() + s["en"][1:]), s["tools"]) for s in d["skills"]]
+    spoken = ", ".join(l["de"] if de else f"{l['name']} ({l['level']})" for l in d["spokenLanguages"])
+    skills.append((LABELS[lang]["languages"], spoken))
+    return dict(LABELS[lang], experience=work, education=education, projects=projects, skills=skills)
+
+
+def header_links(site: dict, contact: str | None) -> list[tuple[str, str | None]]:
+    links = [
+        (site["city"], None),
+        (site["email"], f"mailto:{site['email']}"),
+        (site["url"].removeprefix("https://"), site["url"]),
+        ("GitHub", site["links"]["github"]),
+        ("LinkedIn", site["links"]["linkedin"]),
+    ]
+    if contact:
+        links.insert(1, (contact, None))
+    return links
 
 CSS = """
 @font-face { font-family: geist; src: url(geist-400.ttf); }
@@ -323,12 +165,13 @@ def woff_to_ttf(woff: bytes) -> bytes:
     return head + directory + body
 
 
-def html(c: dict) -> str:
-    e = escape
-    contact = " · ".join(f'<a href="{e(href)}">{e(t)}</a>' if href else e(t) for t, href in LINKS)
-    out = [f"<h1>{e(NAME)}</h1>", f'<p class="role">{e(ROLE)}</p>', f'<p class="contact">{contact}</p>']
 
+def html(site: dict, c: dict, links: list) -> str:
+    e = escape
+    contact = " · ".join(f'<a href="{e(href)}">{e(t)}</a>' if href else e(t) for t, href in links)
+    out = [f"<h1>{e(site['name'])}</h1>", f'<p class="role">{e(site["role"])}</p>', f'<p class="contact">{contact}</p>']
     h_exp, h_edu, h_proj, h_skills = c["headings"]
+
     out.append(f"<h2>{e(h_exp)}</h2><table>")
     for when, title, org, bullets in c["experience"]:
         items = "".join(f"<li>{e(b)}</li>" for b in bullets)
@@ -348,9 +191,10 @@ def html(c: dict) -> str:
 
     out.append(f"<h2>{e(h_proj)}</h2><table>")
     for when, title, org, text, stack in c["projects"]:
+        org_div = f'<div class="org">{e(org)}</div>' if org else ""
         out.append(
             f'<tr><td class="when">{e(when)}</td><td><div class="title">{e(title)}</div>'
-            f'<div class="org">{e(org)}</div><div>{e(text)}</div><div class="stack">{e(stack)}</div></td></tr>'
+            f'{org_div}<div>{e(text)}</div><div class="stack">{e(stack)}</div></td></tr>'
         )
     out.append("</table>")
 
@@ -361,23 +205,9 @@ def html(c: dict) -> str:
     return "<body>" + "".join(out) + "</body>"
 
 
-def main() -> None:
-    args = sys.argv[1:]
-    contact = None
-    if "--contact" in args:
-        i = args.index("--contact")
-        contact = args[i + 1]
-        del args[i : i + 2]
-    lang = "en"
-    if "--lang" in args:
-        i = args.index("--lang")
-        lang = args[i + 1]
-        del args[i : i + 2]
-    c = CONTENT[lang]
-    out = Path(args[0]) if args else c["out"]
-    if contact:
-        LINKS.insert(1, (contact, None))
-
+def build(d: dict, lang: str, out: Path, contact: str | None = None) -> None:
+    c = content(d, lang)
+    site = d["site"]
     fonts = ROOT / "node_modules/@fontsource"
     with tempfile.TemporaryDirectory() as tmp:
         for name, src in [
@@ -386,15 +216,44 @@ def main() -> None:
             ("geist-mono-400.ttf", "geist-mono/files/geist-mono-latin-400-normal.woff"),
         ]:
             (Path(tmp) / name).write_bytes(woff_to_ttf((fonts / src).read_bytes()))
-
-        story = pymupdf.Story(html(c), user_css=CSS, archive=pymupdf.Archive(tmp))
+        story = pymupdf.Story(html(site, c, header_links(site, contact)), user_css=CSS, archive=pymupdf.Archive(tmp))
         page = pymupdf.paper_rect("a4")
         frame = page + (48, 46, -48, -46)
         doc = story.write_with_links(lambda n, filled: (page, frame, None))
-
-    doc.set_metadata({"title": f"{NAME} – {c['title']}", "author": NAME, "creator": "scripts/build_cv.py", "producer": ""})
+    doc.set_metadata(
+        {"title": f"{site['name']} – {c['title']}", "author": site["name"], "creator": "scripts/build_cv.py", "producer": ""}
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
     doc.save(out, garbage=4, deflate=True)
-    print(f"wrote {out} ({doc.page_count} pages)")
+    print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} ({doc.page_count} pages)")
+
+
+def take(args: list[str], flag: str) -> str | None:
+    if flag not in args:
+        return None
+    i = args.index(flag)
+    value = args[i + 1]
+    del args[i : i + 2]
+    return value
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    lang = take(args, "--lang") or "en"
+    contact = take(args, "--contact")
+    d = load_data()
+    check_german(d)
+    if args:
+        build(d, lang, Path(args[0]), contact)
+        return
+    for l, out in OUT.items():
+        build(d, l, out)
+    if COPY_LIST.exists():
+        for line in COPY_LIST.read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                l, target = line.split(maxsplit=1)
+                shutil.copyfile(OUT[l], Path(target).expanduser())
+                print(f"copied {l} CV to {target}")
 
 
 if __name__ == "__main__":
