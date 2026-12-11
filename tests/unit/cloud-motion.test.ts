@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { assemblyProgress, nearestCluster, repel, settleWeight, startPositions } from '../../src/lib/cloud';
+import {
+  advanceClock,
+  assemblyProgress,
+  easeFactor,
+  nearestCluster,
+  repel,
+  settleWeight,
+  startPositions,
+} from '../../src/lib/cloud';
 
 describe('startPositions', () => {
   it('is deterministic and inside [0, 1]', () => {
@@ -98,5 +106,36 @@ describe('nearestCluster', () => {
   });
   it('returns -1 when no centre is within reach', () => {
     expect(nearestCluster({ x: 0.5, y: 0.5 }, centres, 0.2)).toBe(-1);
+  });
+});
+
+describe('easeFactor', () => {
+  it('equals the per-frame rate at 60 fps', () => {
+    expect(easeFactor(0.1, 1000 / 60)).toBeCloseTo(0.1, 10);
+  });
+
+  it('covers the same distance per second at 120 fps as at 60 fps', () => {
+    const at60 = 1 - (1 - easeFactor(0.1, 1000 / 60)) ** 60;
+    const at120 = 1 - (1 - easeFactor(0.1, 1000 / 120)) ** 120;
+    expect(at120).toBeCloseTo(at60, 10);
+  });
+
+  it('is 0 for no elapsed time and stays below 1 after a long pause', () => {
+    expect(easeFactor(0.1, 0)).toBe(0);
+    expect(easeFactor(0.1, 5000)).toBeLessThan(1);
+  });
+});
+
+describe('advanceClock', () => {
+  it('adds the frame time', () => {
+    expect(advanceClock(100, 1000, 1016)).toBe(116);
+  });
+
+  it('starts at zero on the first frame', () => {
+    expect(advanceClock(0, -1, 5000)).toBe(0);
+  });
+
+  it('does not jump after a hidden tab or a long stall', () => {
+    expect(advanceClock(400, 1000, 9000)).toBe(400 + 50);
   });
 });

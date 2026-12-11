@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { CLOUD, clusterCentres, generateClusters } from '../../src/lib/cloud';
+import { CLOUD, clusterCentres, generateClusters, labelPosition } from '../../src/lib/cloud';
 
 /** Page coordinates of each cluster centre, computed exactly like the cloud script. */
 export async function clusterCentresOnPage(page: Page) {
@@ -18,3 +18,31 @@ export async function clusterCentresOnPage(page: Page) {
 
 export const canvasSnapshot = (page: Page) =>
   page.locator('canvas[data-cloud]').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+
+/**
+ * Drawn (non-transparent) canvas pixels in a text-sized box around each resting
+ * topic label position — the same positions the static SVG uses.
+ */
+export async function inkAtLabels(page: Page) {
+  const canvas = page.locator('canvas[data-cloud]');
+  const topics: { topic: string }[] = JSON.parse((await canvas.getAttribute('data-topics')) ?? '[]');
+  const centres = clusterCentres(generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster), topics.length);
+  const spots = centres.map((c) => labelPosition(c));
+  return canvas.evaluate(
+    (c: HTMLCanvasElement, { spots, pad }) => {
+      const ctx = c.getContext('2d')!;
+      const map = (v: number, size: number) => (pad + v * (1 - 2 * pad)) * size;
+      return spots.map((s) => {
+        const w = 60 * (c.width / c.clientWidth);
+        const h = 6 * (c.height / c.clientHeight);
+        const x = map(s.x, c.width);
+        const y = map(s.y, c.height);
+        const data = ctx.getImageData(Math.round(x - w / 2), Math.round(y - h), Math.round(w), Math.round(h * 2)).data;
+        let ink = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 40) ink++;
+        return ink;
+      });
+    },
+    { spots, pad: CLOUD.pad },
+  );
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { canvasSnapshot, clusterCentresOnPage } from './helpers';
+import { canvasSnapshot, clusterCentresOnPage, inkAtLabels } from './helpers';
 
 test.describe('hero cloud motion', () => {
   test('animates without a reduced-motion preference', async ({ page }) => {
@@ -41,6 +41,15 @@ test.describe('hero cloud motion', () => {
         return c.toDataURL() === copy.toDataURL();
       });
     expect(blank).toBe(false);
+  });
+
+  test('keeps the topic labels of the static picture under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('.hero__visual.is-live')).toBeAttached();
+    const ink = await inkAtLabels(page);
+    expect(ink.length).toBeGreaterThan(0);
+    for (const n of ink) expect(n).toBeGreaterThan(60);
   });
 });
 

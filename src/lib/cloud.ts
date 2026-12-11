@@ -145,3 +145,24 @@ export function nearestCluster(
   });
   return best;
 }
+
+/**
+ * Per-frame easing factor for a rate tuned at 60 fps, scaled to the actual
+ * frame time, so motion covers the same distance per second at any refresh rate.
+ */
+export function easeFactor(ratePer60fps: number, dtMs: number): number {
+  return 1 - (1 - ratePer60fps) ** (dtMs / (1000 / 60));
+}
+
+/** Longest frame step the animation clock accepts (ms). */
+export const MAX_FRAME_MS = 50;
+
+/**
+ * Animation time that only runs while frames are drawn: the first frame
+ * (`lastNow < 0`) starts at 0, and a long gap (hidden tab, stall) advances it by
+ * at most `MAX_FRAME_MS`, so the assembly does not jump to its end.
+ */
+export function advanceClock(elapsed: number, lastNow: number, now: number): number {
+  if (lastNow < 0) return elapsed;
+  return elapsed + Math.min(Math.max(0, now - lastNow), MAX_FRAME_MS);
+}

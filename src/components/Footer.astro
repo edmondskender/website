@@ -5,7 +5,13 @@ const year = new Date().getFullYear();
 
 <footer class="footer">
   <div class="container footer__inner">
-    <p>© {year} {site.name}</p>
+    <p>© <span data-current-year>{year}</span> {site.name}</p>
+    <!-- The page is static; this keeps the year current without a rebuild. -->
+    <script is:inline>
+      document.querySelectorAll('[data-current-year]').forEach((el) => {
+        el.textContent = String(new Date().getFullYear());
+      });
+    </script>
   </div>
 </footer>
 

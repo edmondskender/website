@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { featuredProjects, projectFilters } from '../lib/projects';
+import { featuredProjects, isWideCard, projectFilters } from '../lib/projects';
 import ProjectCard from './ProjectCard.astro';
 
 const projects = featuredProjects(await getCollection('projects'));
@@ -23,7 +23,7 @@ const filters = projectFilters(projects);
   </div>
   <p class="visually-hidden" aria-live="polite" data-filter-status></p>
   <ul class="cards" role="list">
-    {projects.map((p, i) => <ProjectCard id={p.id} data={p.data} wide={i < 2} />)}
+    {projects.map((p, i) => <ProjectCard id={p.id} data={p.data} wide={isWideCard(i, projects.length)} />)}
   </ul>
 </section>
 

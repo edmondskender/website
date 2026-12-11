@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isWideCard,
   featuredProjects,
   matchesFilter,
   moreProjects,
@@ -71,5 +72,25 @@ describe('matchesFilter', () => {
   });
   it('does not match another filter', () => {
     expect(matchesFilter(p, 'nlp')).toBe(false);
+  });
+});
+
+describe('isWideCard', () => {
+  const layout = (total: number) => Array.from({ length: total }, (_, i) => isWideCard(i, total));
+
+  it('makes the first two cards full width', () => {
+    expect(layout(4)).toEqual([true, true, false, false]);
+  });
+
+  it('never leaves a half-width card alone in the last row', () => {
+    expect(layout(5)).toEqual([true, true, false, false, true]);
+    expect(layout(3)).toEqual([true, true, true]);
+    expect(layout(6)).toEqual([true, true, false, false, false, false]);
+    expect(layout(7)).toEqual([true, true, false, false, false, false, true]);
+  });
+
+  it('handles one or two cards', () => {
+    expect(layout(1)).toEqual([true]);
+    expect(layout(2)).toEqual([true, true]);
   });
 });

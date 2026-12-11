@@ -1,18 +1,20 @@
+import { FILTER_EVENT, FILTER_REQUEST } from '../lib/events';
 import {
   CLOUD,
+  advanceClock,
   assemblyProgress,
   clusterCentres,
   generateClusters,
   clusterIndexFor,
+  easeFactor,
+  labelPosition,
+  MAX_FRAME_MS,
   nearestCluster,
   mulberry32,
   repel,
   settleWeight,
   startPositions,
 } from '../lib/cloud';
-
-const FILTER_EVENT = 'portfolio:filter';
-const FILTER_REQUEST = 'portfolio:filter-request';
 
 interface Topic {
   topic: string;
@@ -35,6 +37,10 @@ if (canvas && ctx) {
   const pos = targets.map((p, i) => ({ x: starts[i].x, y: starts[i].y }));
   const offset = targets.map(() => ({ x: 0, y: 0 }));
   const phase = targets.map((_, i) => i * 2.399);
+  // Reused every frame for the live centroids (no per-frame allocation).
+  const livePoints = targets.map((p) => ({ x: 0, y: 0, c: p.c }));
+  // Resting label spots, the same as in the static SVG.
+  const restingLabels = centres.map((c) => labelPosition(c));
 
   const styles = getComputedStyle(document.documentElement);
   const muted = styles.getPropertyValue('--muted').trim() || '#9aa1ab';
@@ -53,7 +59,8 @@ if (canvas && ctx) {
   let width = 0;
   let height = 0;
   let frame = 0;
-  let startTime = -1;
+  let elapsed = 0;
+  let lastNow = -1;
   let cursor: { x: number; y: number } | null = null;
   let hovered = -1;
   let active = -1;
@@ -93,13 +100,18 @@ if (canvas && ctx) {
 
   const update = (now: number) => {
     const animate = !still();
-    if (startTime < 0) startTime = now;
-    const elapsed = now - startTime;
+    // Animation time runs only while frames are drawn, so a hidden tab does
+    // not skip the assembly; a still frame shows the end state anyway.
+    const dt = lastNow < 0 ? 1000 / 60 : Math.min(now - lastNow, MAX_FRAME_MS);
+    elapsed = advanceClock(elapsed, lastNow, now);
+    lastNow = now;
+    const emphasisStep = easeFactor(0.1, dt);
+    const offsetStep = easeFactor(0.12, dt);
     const progress = animate ? assemblyProgress(elapsed, ASSEMBLY_MS) : 1;
     const t = now / 1000;
 
     for (let c = 0; c < k; c++) {
-      emphasis[c] = animate ? emphasis[c] + (target(c) - emphasis[c]) * 0.1 : target(c);
+      emphasis[c] = animate ? emphasis[c] + (target(c) - emphasis[c]) * emphasisStep : target(c);
     }
 
     for (let i = 0; i < n; i++) {
@@ -118,16 +130,16 @@ if (canvas && ctx) {
         const pull = 1 - Math.max(0, emphasis[p.c]) * 0.18;
         hx = centre.x + (hx - centre.x) * breathe * pull + Math.sin(t * 0.5 + phase[i]) * 0.008 * w;
         hy = centre.y + (hy - centre.y) * breathe * pull + Math.cos(t * 0.4 + phase[i]) * 0.008 * w;
-      } else if (!animate) {
+      } else {
         const pull = 1 - Math.max(0, emphasis[p.c]) * 0.18;
         hx = centre.x + (hx - centre.x) * pull;
         hy = centre.y + (hy - centre.y) * pull;
       }
       const push = animate && cursor ? repel({ x: hx, y: hy }, cursor, 0.14, 0.06) : { x: 0, y: 0 };
-      offset[i].x += (push.x - offset[i].x) * 0.12;
-      offset[i].y += (push.y - offset[i].y) * 0.12;
-      pos[i].x = hx + offset[i].x;
-      pos[i].y = hy + offset[i].y;
+      offset[i].x += (push.x - offset[i].x) * offsetStep;
+      offset[i].y += (push.y - offset[i].y) * offsetStep;
+      pos[i].x = livePoints[i].x = hx + offset[i].x;
+      pos[i].y = livePoints[i].y = hy + offset[i].y;
     }
     return progress;
   };
@@ -146,10 +158,7 @@ if (canvas && ctx) {
     }
 
     // Centroids: computed from the drawn points, so they travel during assembly.
-    const live = clusterCentres(
-      pos.map((p, i) => ({ x: p.x, y: p.y, c: targets[i].c })),
-      k,
-    );
+    const live = clusterCentres(livePoints, k);
     ctx.lineWidth = 1;
     for (let c = 0; c < k; c++) {
       const e = emphasis[c];
@@ -165,6 +174,20 @@ if (canvas && ctx) {
       ctx.moveTo(x, y - 4);
       ctx.lineTo(x, y + 4);
       ctx.stroke();
+    }
+
+    // A still frame keeps the resting topic labels of the static SVG, so the
+    // picture does not lose them when the canvas takes over.
+    ctx.font = `11px ${mono}`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    if (still()) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = muted;
+      for (let c = 0; c < k; c++) {
+        if (emphasis[c] > 0.05) continue; // the highlight label below replaces it
+        ctx.fillText(topics[c].topic, toX(restingLabels[c].x), toY(restingLabels[c].y));
+      }
     }
 
     // Label above the highlighted cluster (below it near the top edge), so it

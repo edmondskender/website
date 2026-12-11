@@ -84,6 +84,24 @@ describe('dist output', () => {
     expect(broken).toEqual([]);
   });
 
+  it('links to pages in their canonical form with a trailing slash (no redirect)', () => {
+    const offending: string[] = [];
+    for (const f of htmlFiles) {
+      for (const [, href] of read(f).matchAll(/href="(\/[^"#?]*)/g)) {
+        const last = href.split('/').pop() ?? '';
+        if (href !== '/' && !href.endsWith('/') && !last.includes('.')) offending.push(`${relative(DIST, f)} → ${href}`);
+      }
+    }
+    expect(offending).toEqual([]);
+  });
+
+  it('has a robots.txt that points to the sitemap index', () => {
+    const robots = read(join(DIST, 'robots.txt'));
+    expect(robots).toMatch(/^User-agent: \*$/m);
+    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap-index.xml`);
+    expect(existsSync(join(DIST, 'sitemap-index.xml'))).toBe(true);
+  });
+
   it('every page has a title and a description', () => {
     for (const f of htmlFiles) {
       const html = read(f);

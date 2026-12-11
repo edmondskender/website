@@ -57,3 +57,25 @@ test('the draft project has no page and is not in the sitemap', async ({ page, r
   expect(all).toContain('/work/bmw-anomaly-detection/');
   expect(all).not.toContain('witt');
 });
+
+test('card links are announced by their project title first', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('a.card');
+  const titles = await page.locator('a.card .card__title').allTextContents();
+  expect(titles.length).toBe(4);
+  for (let i = 0; i < titles.length; i++) {
+    // The accessible name of a link is its text content in DOM order.
+    const name = (await cards.nth(i).textContent())?.trim() ?? '';
+    expect(name.startsWith(titles[i].trim()), name).toBe(true);
+  }
+  // Visually the period still sits above the title.
+  const top = await cards.first().locator('.card__top').boundingBox();
+  const title = await cards.first().locator('.card__title').boundingBox();
+  expect(top!.y).toBeLessThan(title!.y);
+});
+
+test('the footer shows the current year, not the build year', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2031-06-01T12:00:00Z'));
+  await page.goto('/');
+  await expect(page.locator('footer')).toContainText('© 2031');
+});

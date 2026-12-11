@@ -1,6 +1,5 @@
+import { FILTER_EVENT, FILTER_REQUEST } from '../lib/events';
 import { matchesFilter } from '../lib/projects';
-
-export const FILTER_EVENT = 'portfolio:filter';
 
 const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
 const cards = [...document.querySelectorAll<HTMLElement>('li[data-filter]')];
@@ -28,7 +27,7 @@ if (bar && cards.length) {
   };
 
   // A click on a cluster in the hero cloud selects that topic and jumps to the work.
-  document.addEventListener('portfolio:filter-request', (event) => {
+  document.addEventListener(FILTER_REQUEST, (event) => {
     apply((event as CustomEvent<{ filter: string }>).detail.filter);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById('work')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });

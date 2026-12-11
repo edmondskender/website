@@ -10,12 +10,14 @@ const { id, data, wide = false } = Astro.props;
 ---
 
 <li class:list={['card-item', { 'card-item--wide': wide }]} data-filter={data.filter}>
-  <a class="card" href={`/work/${id}`}>
+  <a class="card" href={`/work/${id}/`}>
+    <!-- Title first in the DOM, so the link is announced by its title;
+         the period row is moved above it visually with `order`. -->
+    <h3 class="card__title">{data.title}</h3>
     <div class="card__top mono">
       <span>{data.period}</span>
       {data.metric && <span class="card__metric">{data.metric}</span>}
     </div>
-    <h3 class="card__title">{data.title}</h3>
     {data.org && <p class="card__org">{data.org}</p>}
     <p class="card__summary">{data.summary}</p>
     <p class="card__tags mono">
@@ -45,6 +47,7 @@ const { id, data, wide = false } = Astro.props;
     border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
   }
   .card__top {
+    order: -1;
     display: flex;
     justify-content: space-between;
     gap: var(--space-3);

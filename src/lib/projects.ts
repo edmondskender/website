@@ -56,3 +56,12 @@ export function projectFilters(projects: ProjectEntry[]): ProjectFilter[] {
 export function matchesFilter(project: { data: { filter: string } }, active: string): boolean {
   return active === 'all' || project.data.filter === active;
 }
+
+/**
+ * Card layout in the two-column grid: the first two cards span the full width,
+ * the rest pair up; if one would be left alone in the last row, it spans too.
+ */
+export function isWideCard(index: number, total: number): boolean {
+  if (index < 2) return true;
+  return index === total - 1 && (total - 2) % 2 === 1;
+}
