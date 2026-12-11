@@ -1,0 +1,136 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { featuredProjects } from '../../lib/projects';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  // Drafts are excluded here, so they get no page and no sitemap entry.
+  const projects = featuredProjects(await getCollection('projects'));
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, org, period, tags, metric, links } = entry.data;
+const meta = [org, period].filter(Boolean);
+---
+
+<Base title={`${title} — ${site.name}`} description={entry.data.summary}>
+  <Nav />
+  <main id="main" class="container project">
+    <a class="project__back" href="/#work">← All work</a>
+    <header class="project__head">
+      <h1>{title}</h1>
+      <p class="project__meta mono" data-project-meta>
+        {meta.map((m, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span>{m}</span></>)}
+        {metric && <><span aria-hidden="true"> · </span><span class="project__metric">{metric}</span></>}
+      </p>
+      <p class="project__tags">{tags.join(' · ')}</p>
+    </header>
+
+    <div class="project__body">
+      <Content />
+    </div>
+
+    {
+      links && links.length > 0 && (
+        <section class="project__links" aria-labelledby="links-title">
+          <h2 id="links-title" class="label">Links</h2>
+          <ul role="list">
+            {links.map((l) => (
+              <li>
+                <a href={l.href} rel="noopener">{l.label} ↗</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <p class="project__cta">
+      Interested? <a href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .project {
+    max-width: 46rem;
+    padding-top: var(--space-6);
+  }
+  .project__back {
+    display: inline-block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .project__back:hover {
+    color: var(--text);
+  }
+  .project__head {
+    margin-top: var(--space-6);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .project__head h1 {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .project__meta {
+    margin-top: var(--space-4);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .project__metric {
+    color: var(--accent);
+  }
+  .project__tags {
+    margin-top: var(--space-2);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .project__body {
+    margin-top: var(--space-5);
+    line-height: 1.7;
+  }
+  .project__body :global(h2) {
+    margin-top: var(--space-6);
+    font-size: 1.15rem;
+  }
+  .project__body :global(p),
+  .project__body :global(ul) {
+    margin-top: var(--space-3);
+    max-width: 65ch;
+  }
+  .project__body :global(ul) {
+    padding-left: 1.2em;
+  }
+  .project__body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .project__links {
+    margin-top: var(--space-6);
+  }
+  .project__links ul {
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+  .project__cta {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .project__cta a {
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+</style>

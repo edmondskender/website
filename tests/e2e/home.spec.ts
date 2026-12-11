@@ -86,7 +86,7 @@ test.describe('narrow phone (360 px, touch)', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
 
   test('has no horizontal scroll and hides the cloud', async ({ page }) => {
-    for (const path of ['/']) {
+    for (const path of ['/', '/work/bmw-anomaly-detection', '/does-not-exist']) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
