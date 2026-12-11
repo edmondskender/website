@@ -22,7 +22,7 @@ export const tools: Tool[] = [
   {
     name: 'PyTorch',
     language: 'Python',
-    projects: ['ukr-surgical-vision', 'bachelor-thesis-overparameterization'],
+    projects: ['bachelor-thesis-overparameterization'],
   },
   { name: 'NumPy', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
   { name: 'scikit-learn', language: 'Python', projects: ['bachelor-thesis-overparameterization'] },
