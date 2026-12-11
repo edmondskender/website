@@ -28,13 +28,13 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
         >{[...site.name].map((c) => (c === ' ' ? <span> </span> : <span data-glyph={c}>{c}</span>))}</span
       >
     </h1>
-    <p class="hero__role">{site.role}</p>
-    <p class="hero__location">{site.location}</p>
-    <p class="hero__status">
+    <p class="hero__role" style="--i: 0">{site.role}</p>
+    <p class="hero__location" style="--i: 1">{site.location}</p>
+    <p class="hero__status" style="--i: 2">
       <span class="hero__dot" aria-hidden="true"></span>
       {site.availability}
     </p>
-    <div class="hero__actions">
+    <div class="hero__actions" style="--i: 3">
       <a class="btn btn--primary" href="#work">View work</a>
       <a class="btn" href={site.cvPath} download>CV ↓</a>
       <a class="icon-link" href={site.links.github} aria-label="GitHub profile" rel="me">
@@ -129,6 +129,45 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
     align-items: center;
     gap: var(--space-3);
     margin-top: var(--space-6);
+  }
+  /* The rest of the hero follows the name in, one item after another. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__role,
+    .hero__location,
+    .hero__status,
+    .hero__actions {
+      animation: hero-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation-delay: calc(400ms + var(--i) * 80ms);
+    }
+    .hero__dot {
+      position: relative;
+    }
+    .hero__dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      animation: dot-pulse 900ms ease-out backwards;
+      animation-delay: 800ms;
+    }
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes dot-pulse {
+    from {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(3);
+    }
   }
   .hero__visual {
     position: relative;

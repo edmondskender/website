@@ -76,3 +76,32 @@ test.describe('name decode', () => {
     });
   }
 });
+
+const HERO_ITEMS = ['.hero__role', '.hero__location', '.hero__status', '.hero__actions'];
+const heroStyles = (page: Page) =>
+  page.evaluate(
+    (sels) =>
+      sels.map((s) => {
+        const cs = getComputedStyle(document.querySelector(s)!);
+        return { opacity: cs.opacity, transform: cs.transform };
+      }),
+    HERO_ITEMS,
+  );
+
+test.describe('hero stagger', () => {
+  test('hero items fade in after the name', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.locator('.hero__actions').waitFor({ state: 'attached' });
+    const early = await heroStyles(page);
+    expect(Number(early[3].opacity)).toBeLessThan(1);
+    await page.waitForTimeout(1500);
+    for (const s of await heroStyles(page)) expect(s).toEqual({ opacity: '1', transform: 'none' });
+  });
+
+  test('hero items are static under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.locator('.hero__actions').waitFor({ state: 'attached' });
+    for (const s of await heroStyles(page)) expect(s.opacity).toBe('1');
+  });
+});
