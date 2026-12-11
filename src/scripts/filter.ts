@@ -27,6 +27,13 @@ if (bar && cards.length) {
     document.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { filter: active } }));
   };
 
+  // A click on a cluster in the hero cloud selects that topic and jumps to the work.
+  document.addEventListener('portfolio:filter-request', (event) => {
+    apply((event as CustomEvent<{ filter: string }>).detail.filter);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('work')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+
   bar.addEventListener('click', (event) => {
     const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter-value]');
     if (!chip) return;

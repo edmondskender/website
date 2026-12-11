@@ -83,3 +83,60 @@ export function labelPosition(centre: { x: number; y: number }): { x: number; y:
     y: clamp(centre.y + (dy / len) * CLOUD.labelOffset, 0.03, 0.97),
   };
 }
+
+/** Seeded uniform noise: where points start before they cluster. */
+export function startPositions(seed: number, n: number): { x: number; y: number }[] {
+  const rand = mulberry32(seed ^ 0x9e3779b9);
+  return Array.from({ length: n }, () => ({ x: rand(), y: rand() }));
+}
+
+/**
+ * Progress 0 → 1 of the load-time "clustering" in discrete iterations, like
+ * k-means: each iteration covers less distance than the previous one, and
+ * every iteration eases in and out so the steps are visible.
+ */
+export function assemblyProgress(elapsed: number, duration: number, steps: number): number {
+  if (elapsed <= 0) return 0;
+  if (elapsed >= duration) return 1;
+  const ratio = 0.55;
+  const level = (i: number) => (1 - ratio ** i) / (1 - ratio ** steps);
+  const stepLength = duration / steps;
+  const i = Math.floor(elapsed / stepLength);
+  const s = (elapsed - i * stepLength) / stepLength;
+  const eased = s * s * (3 - 2 * s);
+  return level(i) + (level(i + 1) - level(i)) * eased;
+}
+
+/** Offset that pushes a point away from the cursor; zero outside `radius`. */
+export function repel(
+  point: { x: number; y: number },
+  cursor: { x: number; y: number },
+  radius: number,
+  strength: number,
+): { x: number; y: number } {
+  const dx = point.x - cursor.x;
+  const dy = point.y - cursor.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist >= radius) return { x: 0, y: 0 };
+  const falloff = (1 - dist / radius) ** 2;
+  if (dist < 1e-6) return { x: strength * falloff, y: 0 };
+  return { x: (dx / dist) * strength * falloff, y: (dy / dist) * strength * falloff };
+}
+
+/** Index of the closest cluster centre within `reach`, or -1. */
+export function nearestCluster(
+  point: { x: number; y: number },
+  centres: { x: number; y: number }[],
+  reach: number,
+): number {
+  let best = -1;
+  let bestDist = reach;
+  centres.forEach((c, i) => {
+    const d = Math.hypot(point.x - c.x, point.y - c.y);
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
+  });
+  return best;
+}
