@@ -17,6 +17,8 @@ export const INITIAL_VIEW: View = { yaw: 0.6, pitch: -0.35 };
 export const MAX_PITCH = Math.PI / 3;
 /** Pointer travel (px) below which a press counts as a click, not a drag. */
 export const DRAG_THRESHOLD_PX = 5;
+/** The same for a finger, which rolls a little on every tap. */
+export const TOUCH_DRAG_THRESHOLD_PX = 10;
 /** Camera distance from the middle, in cloud units: smaller = stronger perspective. */
 export const CAMERA_DISTANCE = 4;
 /** Share of the spin velocity left after one second of coasting. */
@@ -130,9 +132,22 @@ export function clampPitch(pitch: number): number {
   return Math.min(MAX_PITCH, Math.max(-MAX_PITCH, pitch));
 }
 
-/** Whether a pointer moved far enough since the press to count as a drag. */
-export function isDrag(dx: number, dy: number): boolean {
-  return Math.hypot(dx, dy) > DRAG_THRESHOLD_PX;
+/**
+ * Whether a pointer moved far enough since the press to count as a drag. A
+ * finger turns the cloud only on a mostly sideways swipe; vertical ones belong
+ * to the page's scrolling.
+ */
+export function isDrag(dx: number, dy: number, touch = false): boolean {
+  if (!touch) return Math.hypot(dx, dy) > DRAG_THRESHOLD_PX;
+  return Math.hypot(dx, dy) > TOUCH_DRAG_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy);
+}
+
+/**
+ * Eases a tilt back towards the starting tilt (frame-rate independent). The
+ * clusters are laid out to stay apart while the cloud spins at that tilt.
+ */
+export function relaxPitch(pitch: number, dtMs: number): number {
+  return pitch + (INITIAL_VIEW.pitch - pitch) * easeFactor(0.03, dtMs);
 }
 
 /** Spin velocity after coasting for `dtMs`; independent of the frame rate. */

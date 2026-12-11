@@ -7,6 +7,7 @@ import {
   clampPitch,
   decayVelocity,
   isDrag,
+  relaxPitch,
   clusterCentres,
   generateClusters,
   clusterIndexFor,
@@ -88,7 +89,16 @@ if (canvas && ctx) {
   let hovering = false;
   let publishedView = '';
   // Dragging: the press, whether it became a drag, and the spin it leaves behind.
-  let press: { x: number; y: number; lastX: number; lastY: number; lastT: number } | null = null;
+  let press: {
+    id: number;
+    touch: boolean;
+    x: number;
+    y: number;
+    lastX: number;
+    lastY: number;
+    lastT: number;
+    view: { yaw: number; pitch: number };
+  } | null = null;
   let dragging = false;
   let swallowClick = false;
   const velocity = { yaw: 0, pitch: 0 };
@@ -158,6 +168,9 @@ if (canvas && ctx) {
       }
       // The spin fades in with the assembly, so the cloud does not tumble while it gathers.
       if (!hovering) view.yaw += AUTO_SPIN * (dt / 1000) * settleWeight(progress);
+      // Spinning on its own, a tilted cloud eases back to the tilt where the
+      // clusters never hide one another.
+      if (!hovering && !coasting()) view.pitch = relaxPitch(view.pitch, dt);
     }
 
     for (let i = 0; i < n; i++) {
@@ -309,15 +322,27 @@ if (canvas && ctx) {
 
   canvas.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // One pointer turns the cloud; a second finger is ignored.
+    if (press) return;
     swallowClick = false;
-    press = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, lastT: event.timeStamp };
+    press = {
+      id: event.pointerId,
+      touch: event.pointerType === 'touch',
+      x: event.clientX,
+      y: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      lastT: event.timeStamp,
+      view: { ...view },
+    };
     // Grabbing the cloud stops it coasting.
     velocity.yaw = velocity.pitch = 0;
     canvas.setPointerCapture(event.pointerId);
   });
 
   canvas.addEventListener('pointermove', (event) => {
-    if (press && !dragging && isDrag(event.clientX - press.x, event.clientY - press.y)) {
+    if (press && event.pointerId !== press.id) return;
+    if (press && !dragging && isDrag(event.clientX - press.x, event.clientY - press.y, press.touch)) {
       dragging = true;
       cursor = null;
       setHover(-1);
@@ -349,7 +374,7 @@ if (canvas && ctx) {
   });
 
   const release = (event: PointerEvent) => {
-    if (!press) return;
+    if (!press || event.pointerId !== press.id) return;
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     if (dragging) {
       // The browser still sends a click after a drag; it must not filter.
@@ -374,7 +399,18 @@ if (canvas && ctx) {
     if (still()) render(performance.now());
   };
   canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
+  // The browser took the gesture (a scroll, a pinch): it was never a turn.
+  canvas.addEventListener('pointercancel', (event) => {
+    if (!press || event.pointerId !== press.id) return;
+    view.yaw = press.view.yaw;
+    view.pitch = press.view.pitch;
+    dragging = false;
+    release(event);
+    velocity.yaw = velocity.pitch = 0;
+    if (still()) render(performance.now());
+  });
+  // Capture lost without a pointerup (window switch mid-drag): end the drag.
+  canvas.addEventListener('lostpointercapture', release);
   canvas.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'touch') hovering = true;
   });

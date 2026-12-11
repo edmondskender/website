@@ -8,6 +8,7 @@ import {
   clusterIndexFor,
   decayVelocity,
   generateClusters,
+  relaxPitch,
   isDrag,
   labelPosition,
   project,
@@ -195,6 +196,34 @@ describe('isDrag', () => {
   it('treats larger moves as a drag', () => {
     expect(isDrag(4, 4)).toBe(true);
     expect(isDrag(-6, 0)).toBe(true);
+  });
+});
+
+describe('isDrag on touch', () => {
+  it('lets a finger roll of up to 10 px stay a tap', () => {
+    expect(isDrag(8, 0, true)).toBe(false);
+    expect(isDrag(-7, 6, true)).toBe(false);
+  });
+  it('turns only on a mostly sideways swipe, leaving vertical ones to the page', () => {
+    expect(isDrag(14, 3, true)).toBe(true);
+    expect(isDrag(3, 14, true)).toBe(false);
+    expect(isDrag(10, 12, true)).toBe(false);
+  });
+});
+
+describe('relaxPitch', () => {
+  it('eases the tilt back to the starting tilt', () => {
+    const p = relaxPitch(1, 500);
+    expect(p).toBeLessThan(1);
+    expect(p).toBeGreaterThan(INITIAL_VIEW.pitch);
+    expect(relaxPitch(1, 5000)).toBeCloseTo(INITIAL_VIEW.pitch, 2);
+    expect(relaxPitch(-1, 5000)).toBeCloseTo(INITIAL_VIEW.pitch, 2);
+  });
+  it('does not depend on the frame rate', () => {
+    expect(relaxPitch(relaxPitch(1, 250), 250)).toBeCloseTo(relaxPitch(1, 500));
+  });
+  it('leaves the starting tilt alone', () => {
+    expect(relaxPitch(INITIAL_VIEW.pitch, 1000)).toBeCloseTo(INITIAL_VIEW.pitch);
   });
 });
 

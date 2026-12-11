@@ -66,3 +66,23 @@ export async function inkAtLabels(page: Page) {
     { spots, pad: CLOUD.pad },
   );
 }
+
+type TouchPoint = { x: number; y: number; id?: number };
+
+/**
+ * Real touch input through the Chrome DevTools Protocol; unlike Playwright's
+ * tap, this lets the browser decide between a pan and pointer events.
+ */
+export async function touch(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: TouchPoint[]) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map((p, i) => ({ x: p.x, y: p.y, id: p.id ?? i })),
+    });
+  return {
+    start: (...points: TouchPoint[]) => send('touchStart', points),
+    move: (...points: TouchPoint[]) => send('touchMove', points),
+    end: () => send('touchEnd', []),
+  };
+}

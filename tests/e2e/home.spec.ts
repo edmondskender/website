@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { canvasMiddle, canvasSnapshot, cloudView, clusterCentresOnPage, inkAtLabels } from './helpers';
+import { canvasMiddle, canvasSnapshot, cloudView, clusterCentresOnPage, inkAtLabels, touch } from './helpers';
 
 test.describe('hero cloud motion', () => {
   test('animates without a reduced-motion preference', async ({ page }) => {
@@ -166,9 +166,49 @@ test.describe('hero cloud rotation', () => {
     expect(await canvasSnapshot(page)).toBe(after);
   });
 
+  test('the spin brings a tilted cloud back to its starting tilt', async ({ page }) => {
+    const middle = await settle(page);
+    const before = await cloudView(page);
+    await page.mouse.move(middle.x, middle.y + 150);
+    await page.mouse.down();
+    await page.mouse.move(middle.x, middle.y - 50, { steps: 10 });
+    await page.mouse.up();
+    await expect.poll(async () => (await cloudView(page)).pitch, { timeout: 5000 }).not.toBeCloseTo(before.pitch, 1);
+    // Off the cloud, it spins again and eases its tilt back.
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(4000);
+    await page.mouse.move(middle.x, middle.y);
+    await expect.poll(async () => (await cloudView(page)).pitch, { timeout: 3000 }).toBeCloseTo(before.pitch, 1);
+  });
+
+  test('losing the pointer mid-drag ends the drag', async ({ page }) => {
+    const middle = await settle(page);
+    await page.evaluate(() => {
+      document
+        .querySelector('canvas[data-cloud]')!
+        .addEventListener('pointerdown', (e) => ((window as unknown as { pid: number }).pid = (e as PointerEvent).pointerId));
+    });
+    await page.mouse.down();
+    await page.mouse.move(middle.x + 40, middle.y, { steps: 5 });
+    // What a window switch mid-drag does: the canvas loses the pointer without a pointerup.
+    await page.evaluate(() => {
+      const c = document.querySelector('canvas[data-cloud]') as HTMLCanvasElement;
+      c.releasePointerCapture((window as unknown as { pid: number }).pid);
+    });
+    // The browser reports the loss with the next pointer event.
+    await page.mouse.move(middle.x + 41, middle.y);
+    await expect(page.locator('canvas[data-cloud]')).not.toHaveCSS('cursor', 'grabbing');
+    await page.waitForTimeout(2500);
+    const a = await cloudView(page);
+    await page.mouse.move(middle.x - 60, middle.y, { steps: 10 });
+    await page.waitForTimeout(300);
+    expect(await cloudView(page)).toEqual(a);
+    await page.mouse.up();
+  });
+
   test('leaves vertical swipes to the page, so it still scrolls on touch', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('canvas[data-cloud]')).toHaveCSS('touch-action', 'pan-y');
+    await expect(page.locator('canvas[data-cloud]')).toHaveCSS('touch-action', 'pan-y pinch-zoom');
   });
 
   test('shows a grab cursor on the cloud away from the clusters', async ({ page }) => {
@@ -219,6 +259,59 @@ test.describe('small tablet (600 px, touch)', () => {
     await page.touchscreen.tap(target.x, target.y);
     await expect(page.locator('[data-filter-value="time series"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('li[data-filter]:visible')).toHaveCount(1);
+  });
+
+  test('a tap with a little finger roll still filters', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const target = (await clusterCentresOnPage(page)).find((c) => c.topic === 'time series')!;
+    const finger = await touch(page);
+    await finger.start({ x: target.x, y: target.y });
+    await finger.move({ x: target.x + 4, y: target.y + 2 });
+    await finger.move({ x: target.x + 8, y: target.y + 3 });
+    await finger.end();
+    await expect(page.locator('[data-filter-value="time series"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a vertical swipe on the cloud scrolls without turning it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const before = await cloudView(page);
+    const middle = await canvasMiddle(page);
+    const finger = await touch(page);
+    await finger.start(middle);
+    for (let i = 1; i <= 10; i++) await finger.move({ x: middle.x + i, y: middle.y - i * 15 });
+    await finger.end();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    expect(await cloudView(page)).toEqual(before);
+  });
+
+  test('a sideways swipe turns the cloud', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const before = await cloudView(page);
+    const middle = await canvasMiddle(page);
+    const finger = await touch(page);
+    await finger.start(middle);
+    for (let i = 1; i <= 10; i++) await finger.move({ x: middle.x + i * 10, y: middle.y + i });
+    await finger.end();
+    await expect.poll(async () => (await cloudView(page)).yaw).not.toBeCloseTo(before.yaw, 2);
+  });
+
+  test('a second finger does not make the cloud jump', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const before = await cloudView(page);
+    const middle = await canvasMiddle(page);
+    const finger = await touch(page);
+    const a = { x: middle.x - 60, y: middle.y, id: 0 };
+    await finger.start(a);
+    await finger.start(a, { x: middle.x + 40, y: middle.y, id: 1 });
+    for (let i = 1; i <= 10; i++) await finger.move(a, { x: middle.x + 40 + i * 12, y: middle.y, id: 1 });
+    await finger.end();
+    await page.waitForTimeout(300);
+    expect(await cloudView(page)).toEqual(before);
   });
 });
 
