@@ -29,6 +29,7 @@ export const toolGroups: ToolGroup[] = [
     tools: [
       { name: 'YOLO', projects: ['schula-handwriting', 'ukr-surgical-vision'] },
       { name: 'CUDA', projects: ['ukr-surgical-vision'] },
+      { name: 'OpenCV', projects: ['ukr-surgical-vision'] },
     ],
   },
   {
