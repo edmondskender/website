@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import { featuredProjects, projectFilters } from '../lib/projects';
+import ProjectCard from './ProjectCard.astro';
+
+const projects = featuredProjects(await getCollection('projects'));
+const filters = projectFilters(projects);
+---
+
+<section id="work" class="section container" aria-labelledby="work-title">
+  <div class="section__head">
+    <h2 id="work-title">Selected work</h2>
+    <div class="filter-bar" data-filter-bar hidden role="group" aria-label="Filter projects by topic">
+      <button type="button" class="chip mono" data-filter-value="all" aria-pressed="true">all</button>
+      {
+        filters.map((f) => (
+          <button type="button" class="chip mono" data-filter-value={f} aria-pressed="false">
+            {f}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <ul class="cards" role="list">
+    {projects.map((p, i) => <ProjectCard id={p.id} index={i} data={p.data} />)}
+  </ul>
+</section>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .filter-bar[hidden] {
+    display: none;
+  }
+  .chip {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip:hover {
+    color: var(--text);
+  }
+  .chip[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 720px) {
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

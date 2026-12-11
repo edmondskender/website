@@ -1,0 +1,107 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero__text">
+    <h1 id="hero-title" class="hero__name">{site.name}</h1>
+    <p class="hero__role">{site.role}</p>
+    <p class="hero__location mono">{site.location}</p>
+    <p class="hero__status">
+      <span class="hero__dot" aria-hidden="true"></span>
+      {site.availability}
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#work">View work</a>
+      <a class="btn" href={site.cvPath} download>CV ↓</a>
+      <a class="icon-link" href={site.links.github} aria-label="GitHub profile" rel="me">
+        <Icon name="github" />
+      </a>
+      <a class="icon-link" href={site.links.linkedin} aria-label="LinkedIn profile" rel="me">
+        <Icon name="linkedin" />
+      </a>
+    </div>
+  </div>
+  <div class="hero__visual">
+    <canvas data-cloud aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+    min-height: min(42rem, calc(100svh - 3.5rem));
+    padding-block: var(--space-7);
+  }
+  .hero__name {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    letter-spacing: -0.035em;
+  }
+  .hero__role {
+    margin-top: var(--space-3);
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+    color: var(--text);
+  }
+  .hero__location {
+    margin-top: var(--space-2);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .hero__status {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    max-width: 34rem;
+    color: var(--muted);
+  }
+  .hero__dot {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+    transform: translateY(-0.05rem);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+  .hero__visual {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 30rem;
+    justify-self: end;
+  }
+  .hero__visual canvas {
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: auto;
+      padding-block: var(--space-6);
+      gap: var(--space-5);
+    }
+    .hero__visual {
+      order: -1;
+      max-width: 14rem;
+      justify-self: start;
+    }
+  }
+  @media (max-width: 479px) {
+    .hero__visual {
+      display: none;
+    }
+  }
+</style>

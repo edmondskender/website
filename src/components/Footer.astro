@@ -1,0 +1,27 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner mono">
+    <p>© {year} {site.name}</p>
+    <p>Built with Astro. No tracking.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--border);
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+</style>

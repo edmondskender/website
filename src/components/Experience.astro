@@ -1,0 +1,114 @@
+---
+import { experience } from '../data/experience';
+---
+
+<section id="experience" class="section container" aria-labelledby="experience-title">
+  <div class="section__head">
+    <h2 id="experience-title">Experience</h2>
+  </div>
+  <ol class="timeline" role="list">
+    {
+      experience.map((e) => (
+        <li class={`entry entry--${e.kind}`}>
+          <p class="entry__period mono">{e.period}</p>
+          <div class="entry__body">
+            <h3 class="entry__role">{e.role}</h3>
+            <p class="entry__org">
+              {e.org} <span class="entry__kind mono">{e.kind}</span>
+            </p>
+            <p class="entry__text">{e.text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .timeline {
+    position: relative;
+    padding: 0;
+    list-style: none;
+  }
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-bottom: var(--space-6);
+  }
+  .entry__body {
+    position: relative;
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--border);
+  }
+  .entry__body::before {
+    content: '';
+    position: absolute;
+    left: -0.3rem;
+    top: 0.45rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--muted);
+  }
+  .entry--work .entry__body::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .entry__period {
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-top: 0.15rem;
+  }
+  .entry__role {
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .entry__org {
+    color: var(--muted);
+  }
+  .entry__kind {
+    margin-left: var(--space-2);
+    padding: 0.05rem 0.45rem;
+    font-size: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .entry__text {
+    margin-top: var(--space-2);
+    max-width: 42rem;
+  }
+  @media (max-width: 720px) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+      padding-left: var(--space-5);
+      border-left: 1px solid var(--border);
+      padding-bottom: var(--space-5);
+    }
+    .entry__body {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .entry__body::before {
+      display: none;
+    }
+    .entry::before {
+      content: '';
+      position: absolute;
+      left: -0.3rem;
+      top: 0.45rem;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--muted);
+    }
+    .entry--work::before {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+  }
+</style>

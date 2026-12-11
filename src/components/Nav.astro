@@ -1,0 +1,74 @@
+---
+const links = [
+  { href: '/#work', label: 'work' },
+  { href: '/#experience', label: 'experience' },
+  { href: '/#contact', label: 'contact' },
+];
+---
+
+<header class="nav">
+  <nav class="container nav__inner" aria-label="Main">
+    <a class="nav__mark mono" href="/" aria-label="Edmond Skender, home">ES<span class="nav__cursor">_</span></a>
+    <ul class="nav__links" role="list">
+      {links.map((l) => <li><a class="mono" href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    height: 3.5rem;
+  }
+  .nav__mark {
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  .nav__cursor {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nav__cursor {
+      animation: blink 1.2s steps(1) infinite;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .nav__links {
+    display: flex;
+    gap: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+  .nav__links a {
+    font-size: 0.875rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .nav__links a:hover {
+    color: var(--text);
+  }
+  @media (max-width: 420px) {
+    .nav__links {
+      gap: var(--space-3);
+    }
+    .nav__links a {
+      font-size: 0.8rem;
+    }
+  }
+</style>

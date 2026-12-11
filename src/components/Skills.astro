@@ -1,0 +1,46 @@
+---
+import { skills } from '../data/skills';
+---
+
+<section class="section container" aria-labelledby="skills-title">
+  <div class="section__head">
+    <h2 id="skills-title">Skills</h2>
+  </div>
+  <dl class="skills">
+    {
+      skills.map((g) => (
+        <div class="skills__group">
+          <dt class="mono">{g.group}</dt>
+          <dd>{g.items.join(', ')}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .skills {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .skills__group {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  dt {
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-top: 0.15rem;
+  }
+  dd {
+    margin: 0;
+    max-width: 44rem;
+  }
+  @media (max-width: 720px) {
+    .skills__group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+  }
+</style>

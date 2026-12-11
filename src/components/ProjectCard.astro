@@ -1,0 +1,86 @@
+---
+import type { ProjectData } from '../lib/projects';
+
+interface Props {
+  id: string;
+  index: number;
+  data: ProjectData;
+}
+const { id, index, data } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+---
+
+<li class="card-item" data-filter={data.filter}>
+  <a class="card" href={`/work/${id}`}>
+    <div class="card__top mono">
+      <span class="card__num">{number}</span>
+      {data.metric && <span class="card__metric">{data.metric}</span>}
+    </div>
+    <h3 class="card__title">{data.title}</h3>
+    {data.org && <p class="card__org">{data.org}</p>}
+    <p class="card__summary">{data.summary}</p>
+    <ul class="card__tags mono" role="list">
+      {data.tags.map((t) => <li>{t}</li>)}
+    </ul>
+  </a>
+</li>
+
+<style>
+  .card-item[hidden] {
+    display: none;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    text-decoration: none;
+  }
+  .card:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  }
+  .card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .card__metric {
+    color: var(--accent);
+    text-align: right;
+  }
+  .card__title {
+    margin-top: var(--space-6);
+    font-size: 1.35rem;
+  }
+  .card__org {
+    margin-top: var(--space-1);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .card__summary {
+    margin-top: var(--space-4);
+    color: var(--text);
+    font-size: 0.95rem;
+    flex: 1;
+  }
+  .card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    padding: 0;
+    list-style: none;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .card__tags li {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+</style>

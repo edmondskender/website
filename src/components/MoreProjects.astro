@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import { moreProjects } from '../lib/projects';
+
+const projects = moreProjects(await getCollection('projects'));
+const yearOf = (period: string) => period.match(/\d{4}/g)?.at(-1) ?? period;
+---
+
+{
+  projects.length > 0 && (
+    <section class="section container" aria-labelledby="more-title">
+      <div class="section__head">
+        <h2 id="more-title">More projects</h2>
+      </div>
+      <ul class="rows" role="list">
+        {projects.map((p) => (
+          <li class="row">
+            <div class="row__main">
+              <h3 class="row__title">{p.data.title}</h3>
+              <p class="row__text">{p.data.summary}</p>
+            </div>
+            <p class="row__meta mono">
+              <span>{p.data.filter}</span>
+              <span>{yearOf(p.data.period)}</span>
+              {p.data.links?.map((l) => (
+                <a href={l.href} rel="noopener">
+                  {l.label}
+                  <span class="visually-hidden"> for {p.data.title}</span>
+                </a>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .rows {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .row__title {
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .row__text {
+    margin-top: var(--space-1);
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 44rem;
+  }
+  .row__meta {
+    display: flex;
+    gap: var(--space-4);
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .row__meta a {
+    color: var(--accent);
+  }
+  @media (max-width: 720px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .row__meta {
+      flex-wrap: wrap;
+    }
+  }
+</style>

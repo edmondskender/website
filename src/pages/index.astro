@@ -1,7 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import MoreProjects from '../components/MoreProjects.astro';
+import Experience from '../components/Experience.astro';
+import Skills from '../components/Skills.astro';
+import Quotes from '../components/Quotes.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
 ---
 
-<Base title="Edmond Skender — Data Scientist & ML Engineer" description="Portfolio of Edmond Skender, Data Scientist & ML Engineer.">
-  <main id="main"><h1>Edmond Skender</h1></main>
+<Base
+  title={`${site.name} — ${site.role}`}
+  description={`${site.name}, ${site.role} in Regensburg. Selected machine learning projects in time series, computer vision and NLP.`}
+>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <SelectedWork />
+    <MoreProjects />
+    <Experience />
+    <Skills />
+    <Quotes />
+    <Contact />
+  </main>
+  <Footer />
 </Base>
