@@ -10,3 +10,6 @@ referenzen/
 *.log
 test-results/
 playwright-report/
+
+# Private strings for redaction and dist checks (never commit)
+.private-patterns
