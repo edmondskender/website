@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import { site } from '../data/site';
 import { featuredProjects, projectFilters } from '../lib/projects';
-import { CLOUD, clusterCentres, generateClusters, labelPosition } from '../lib/cloud';
+import { CLOUD, INITIAL_VIEW, generateClusters, labelPosition, project, projectedCentres } from '../lib/cloud';
 import Icon from './Icon.astro';
 
 // One cluster per topic of the featured projects; same data as the canvas.
@@ -10,7 +10,12 @@ const featured = featuredProjects(await getCollection('projects'));
 const topics = projectFilters(featured);
 const topicData = topics.map((topic) => ({ topic, count: featured.filter((p) => p.data.filter === topic).length }));
 const points = generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster);
-const labels = clusterCentres(points, topics.length).map((c, i) => ({ ...labelPosition(c), text: topics[i] }));
+// Seen from the canvas's first view, back points first, so the picture matches.
+const drawn = points.map((p) => project(p, INITIAL_VIEW)).sort((a, b) => a.depth - b.depth);
+const labels = projectedCentres(points, topics.length, INITIAL_VIEW).map((c, i) => ({
+  ...labelPosition(c),
+  text: topics[i],
+}));
 const VIEW = 400;
 const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
 ---
@@ -37,7 +42,11 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
   </div>
   <div class="hero__visual" aria-hidden="true">
     <svg class="hero__fallback" viewBox={`0 0 ${VIEW} ${VIEW}`} data-cloud-fallback>
-      {points.map((p) => <circle cx={toView(p.x).toFixed(1)} cy={toView(p.y).toFixed(1)} r="1.8" />)}
+      {
+        drawn.map((p) => (
+          <circle cx={toView(p.x).toFixed(1)} cy={toView(p.y).toFixed(1)} r={(1.8 * p.scale).toFixed(2)} />
+        ))
+      }
       {
         labels.map((l) => (
           <text x={toView(l.x).toFixed(1)} y={toView(l.y).toFixed(1)} text-anchor="middle">

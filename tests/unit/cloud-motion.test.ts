@@ -19,6 +19,8 @@ describe('startPositions', () => {
       expect(p.x).toBeLessThanOrEqual(1);
       expect(p.y).toBeGreaterThanOrEqual(0);
       expect(p.y).toBeLessThanOrEqual(1);
+      expect(p.z).toBeGreaterThanOrEqual(0);
+      expect(p.z).toBeLessThanOrEqual(1);
     }
   });
 });

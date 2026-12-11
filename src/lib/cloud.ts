@@ -1,8 +1,28 @@
 export interface CloudPoint {
   x: number;
   y: number;
+  z: number;
   c: number;
 }
+
+/** Viewing direction: turn around the vertical axis, then tilt (radians). */
+export interface View {
+  yaw: number;
+  pitch: number;
+}
+
+/** First view: turned and tilted a little, so the depth shows at once. */
+export const INITIAL_VIEW: View = { yaw: 0.6, pitch: -0.35 };
+/** Tilt limit (±60°), so the clusters never stack into an unreadable column. */
+export const MAX_PITCH = Math.PI / 3;
+/** Pointer travel (px) below which a press counts as a click, not a drag. */
+export const DRAG_THRESHOLD_PX = 5;
+/** Camera distance from the middle, in cloud units: smaller = stronger perspective. */
+export const CAMERA_DISTANCE = 3;
+/** Share of the spin velocity left after one second of coasting. */
+const FRICTION = 0.04;
+/** Largest distance of any point from the middle, so every view fits the canvas. */
+const MAX_RADIUS = 0.46;
 
 /** Small, fast seeded PRNG (mulberry32). Returns values in [0, 1). */
 export function mulberry32(seed: number): () => number {
@@ -19,8 +39,9 @@ export function mulberry32(seed: number): () => number {
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
- * Gaussian blobs whose centres sit on a ring around the middle, so clusters
- * stay visibly apart. Coordinates are normalised to [0, 1]; deterministic
+ * Gaussian blobs whose centres sit spread over a sphere around the middle, so
+ * clusters stay visibly apart from every side. Coordinates are normalised to
+ * [0, 1] and every point lies within MAX_RADIUS of the middle; deterministic
  * for a given seed.
  */
 export function generateClusters(seed: number, clusters: number, perCluster: number): CloudPoint[] {
@@ -32,23 +53,88 @@ export function generateClusters(seed: number, clusters: number, perCluster: num
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   };
 
-  const rotation = rand() * 2 * Math.PI;
-  const ring = 0.28;
-  const spread = 0.075;
+  // A random turn of the whole arrangement, so the seed shapes the layout.
+  const turn = { yaw: rand() * 2 * Math.PI, pitch: (rand() - 0.5) * Math.PI };
+  const ring = 0.25;
+  const spread = 0.065;
   const points: CloudPoint[] = [];
 
   for (let c = 0; c < clusters; c++) {
-    const angle = rotation + (2 * Math.PI * c) / clusters + (rand() - 0.5) * 0.3;
+    // Fibonacci sphere: evenly spread directions for any cluster count.
+    const fy = clusters === 1 ? 0 : 1 - (2 * (c + 0.5)) / clusters;
+    const fr = Math.sqrt(1 - fy * fy);
+    const fa = c * Math.PI * (3 - Math.sqrt(5));
     const r = clusters === 1 ? 0 : ring * (0.9 + rand() * 0.2);
-    const cx = 0.5 + r * Math.cos(angle);
-    const cy = 0.5 + r * Math.sin(angle);
+    const dir = rotate({ x: fr * Math.cos(fa), y: fy, z: fr * Math.sin(fa) }, turn);
+    const cx = 0.5 + r * dir.x;
+    const cy = 0.5 + r * dir.y;
+    const cz = 0.5 + r * dir.z;
     const sx = spread * (0.8 + rand() * 0.5);
     const sy = spread * (0.8 + rand() * 0.5);
+    const sz = spread * (0.8 + rand() * 0.5);
     for (let i = 0; i < perCluster; i++) {
-      points.push({ x: clamp01(cx + gauss() * sx), y: clamp01(cy + gauss() * sy), c });
+      points.push({ ...clampToBall(cx + gauss() * sx, cy + gauss() * sy, cz + gauss() * sz), c });
     }
   }
   return points;
+}
+
+/** Pulls a point back inside the ball of MAX_RADIUS around the middle. */
+function clampToBall(x: number, y: number, z: number): { x: number; y: number; z: number } {
+  const dx = x - 0.5;
+  const dy = y - 0.5;
+  const dz = z - 0.5;
+  const d = Math.hypot(dx, dy, dz);
+  const k = d > MAX_RADIUS ? MAX_RADIUS / d : 1;
+  return { x: 0.5 + dx * k, y: 0.5 + dy * k, z: 0.5 + dz * k };
+}
+
+/** Turns a vector around the vertical axis (yaw), then the horizontal one (pitch). */
+function rotate(v: { x: number; y: number; z: number }, view: View): { x: number; y: number; z: number } {
+  const cy = Math.cos(view.yaw);
+  const sy = Math.sin(view.yaw);
+  const x1 = v.x * cy + v.z * sy;
+  const z1 = -v.x * sy + v.z * cy;
+  const cp = Math.cos(view.pitch);
+  const sp = Math.sin(view.pitch);
+  return { x: x1, y: v.y * cp - z1 * sp, z: v.y * sp + z1 * cp };
+}
+
+/**
+ * Where a cloud point lands on the flat canvas for a view: x and y in the same
+ * normalised space as before, `depth` towards the viewer (positive = nearer)
+ * and `scale` for the perspective size (1 at the middle).
+ */
+export function project(
+  p: { x: number; y: number; z: number },
+  view: View,
+): { x: number; y: number; depth: number; scale: number } {
+  const r = rotate({ x: p.x - 0.5, y: p.y - 0.5, z: p.z - 0.5 }, view);
+  const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - r.z);
+  return { x: 0.5 + r.x * scale, y: 0.5 + r.y * scale, depth: r.z, scale };
+}
+
+/** Projected (on-canvas) centre of each cluster for a view. */
+export function projectedCentres(points: CloudPoint[], clusters: number, view: View): { x: number; y: number }[] {
+  return clusterCentres(points, clusters).map((c) => {
+    const q = project(c, view);
+    return { x: q.x, y: q.y };
+  });
+}
+
+/** Keeps the tilt within ±MAX_PITCH. */
+export function clampPitch(pitch: number): number {
+  return Math.min(MAX_PITCH, Math.max(-MAX_PITCH, pitch));
+}
+
+/** Whether a pointer moved far enough since the press to count as a drag. */
+export function isDrag(dx: number, dy: number): boolean {
+  return Math.hypot(dx, dy) > DRAG_THRESHOLD_PX;
+}
+
+/** Spin velocity after coasting for `dtMs`; independent of the frame rate. */
+export function decayVelocity(v: number, dtMs: number): number {
+  return v * FRICTION ** (dtMs / 1000);
 }
 
 /** Cluster index that represents the active filter, or -1 for none/"all". */
@@ -56,16 +142,20 @@ export function clusterIndexFor(filters: readonly string[], active: string): num
   return active === 'all' ? -1 : filters.indexOf(active);
 }
 
-/** Mean position of each cluster (used to place topic labels). */
-export function clusterCentres(points: CloudPoint[], clusters: number): { x: number; y: number }[] {
-  const sums = Array.from({ length: clusters }, () => ({ x: 0, y: 0, n: 0 }));
+/** Mean position of each cluster (used to place topic labels and crosses). */
+export function clusterCentres(
+  points: { x: number; y: number; z?: number; c: number }[],
+  clusters: number,
+): { x: number; y: number; z: number }[] {
+  const sums = Array.from({ length: clusters }, () => ({ x: 0, y: 0, z: 0, n: 0 }));
   for (const p of points) {
     const s = sums[p.c];
     s.x += p.x;
     s.y += p.y;
+    s.z += p.z ?? 0.5;
     s.n += 1;
   }
-  return sums.map((s) => (s.n ? { x: s.x / s.n, y: s.y / s.n } : { x: 0.5, y: 0.5 }));
+  return sums.map((s) => (s.n ? { x: s.x / s.n, y: s.y / s.n, z: s.z / s.n } : { x: 0.5, y: 0.5, z: 0.5 }));
 }
 
 /** Shared settings so the static SVG fallback and the canvas draw the same cloud. */
@@ -85,9 +175,9 @@ export function labelPosition(centre: { x: number; y: number }): { x: number; y:
 }
 
 /** Seeded uniform noise: where points start before they cluster. */
-export function startPositions(seed: number, n: number): { x: number; y: number }[] {
+export function startPositions(seed: number, n: number): { x: number; y: number; z: number }[] {
   const rand = mulberry32(seed ^ 0x9e3779b9);
-  return Array.from({ length: n }, () => ({ x: rand(), y: rand() }));
+  return Array.from({ length: n }, () => ({ x: rand(), y: rand(), z: rand() }));
 }
 
 /**

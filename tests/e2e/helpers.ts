@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { CLOUD, clusterCentres, generateClusters, labelPosition } from '../../src/lib/cloud';
+import { CLOUD, INITIAL_VIEW, clusterCentres, generateClusters, labelPosition, projectedCentres } from '../../src/lib/cloud';
 
 /** Page coordinates of each cluster centre, computed exactly like the cloud script. */
 export async function clusterCentresOnPage(page: Page) {
@@ -26,7 +26,11 @@ export const canvasSnapshot = (page: Page) =>
 export async function inkAtLabels(page: Page) {
   const canvas = page.locator('canvas[data-cloud]');
   const topics: { topic: string }[] = JSON.parse((await canvas.getAttribute('data-topics')) ?? '[]');
-  const centres = clusterCentres(generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster), topics.length);
+  const centres = projectedCentres(
+    generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster),
+    topics.length,
+    INITIAL_VIEW,
+  );
   const spots = centres.map((c) => labelPosition(c));
   return canvas.evaluate(
     (c: HTMLCanvasElement, { spots, pad }) => {
