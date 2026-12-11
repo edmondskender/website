@@ -30,6 +30,7 @@ export const tools: Tool[] = [
   { name: 'Flax', language: 'Python', projects: ['cifar10-mlp-vs-cnn'] },
   { name: 'BERTopic', language: 'Python', projects: ['witt-email-topic-modeling'] },
   { name: 'HDBSCAN', language: 'Python', projects: ['witt-email-topic-modeling'] },
+  { name: 'Sentence Transformers', language: 'Python', projects: ['witt-email-topic-modeling'] },
   // No language edge, so it sits last and Python's edges stay one block.
   { name: 'Splunk', projects: ['bmw-anomaly-detection'] },
   { name: 'PostgreSQL', projects: [] },

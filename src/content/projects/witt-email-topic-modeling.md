@@ -3,7 +3,7 @@ title: Topic Modeling of Customer E-Mails
 org: Witt Gruppe
 period: 10/2026 – present
 summary: Grouping customer-service e-mails by their reason with LLM summaries, embeddings and BERTopic, to spot customer problems and trends early.
-tags: [BERTopic, UMAP, HDBSCAN, embeddings, LLMs]
+tags: [BERTopic, Sentence Transformers, UMAP, HDBSCAN, OpenAI API]
 filter: nlp
 featured: true
 order: 3
@@ -20,8 +20,8 @@ The e-mails come without labels, and their topics are mixed and change over time
 ## Approach
 
 - Cleaned the e-mails and masked personal data to protect customer privacy.
-- Summarised each e-mail in a few sentences through the company's Azure API, so the summary captures why the customer got in touch.
-- Embedded the summaries and compared several embedding models, some through Azure and some running locally.
+- Summarised each e-mail in a few sentences with an OpenAI model through the company's Azure API, so the summary captures why the customer got in touch.
+- Embedded the summaries and compared several embedding models, some through Azure and some running locally with Sentence Transformers.
 - Clustered the embeddings with BERTopic, using UMAP for dimensionality reduction and HDBSCAN for clustering.
 - Tried different HDBSCAN hyperparameters and evaluated how stable the clusters stay across the hierarchy.
 
@@ -33,4 +33,4 @@ The e-mails come without labels, and their topics are mixed and change over time
 
 ## Stack
 
-Python, Azure API (language and embedding models), BERTopic, UMAP, HDBSCAN.
+Python, pandas, OpenAI API on Azure (language and embedding models), Sentence Transformers, BERTopic, UMAP, HDBSCAN.
