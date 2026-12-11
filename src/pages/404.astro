@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 ---
 
-<Base title={`Page not found — ${site.name}`} description="This page does not exist.">
+<Base title={`Page not found — ${site.name}`} description="This page does not exist." noindex>
   <Nav />
   <main id="main" class="container notfound">
     <p class="label">404</p>
