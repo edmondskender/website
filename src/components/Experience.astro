@@ -5,6 +5,10 @@ import { experience } from '../data/experience';
 <section id="experience" class="section container" aria-labelledby="experience-title">
   <div class="section__head">
     <h2 id="experience-title">Experience</h2>
+    <p class="legend" aria-hidden="true">
+      <span class="legend__item"><span class="legend__dot legend__dot--work"></span>work</span>
+      <span class="legend__item"><span class="legend__dot"></span>education</span>
+    </p>
   </div>
   <ol class="timeline" role="list">
     {
@@ -14,7 +18,8 @@ import { experience } from '../data/experience';
           <div class="entry__body">
             <h3 class="entry__role">{e.role}</h3>
             <p class="entry__org">
-              {e.org} <span class="entry__kind mono">{e.kind}</span>
+              {e.org}
+              <span class="visually-hidden">({e.kind})</span>
             </p>
             <p class="entry__text">{e.text}</p>
           </div>
@@ -69,12 +74,26 @@ import { experience } from '../data/experience';
   .entry__org {
     color: var(--muted);
   }
-  .entry__kind {
-    margin-left: var(--space-2);
-    padding: 0.05rem 0.45rem;
-    font-size: 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
+  .legend {
+    display: flex;
+    gap: var(--space-4);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .legend__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 1px solid var(--muted);
+  }
+  .legend__dot--work {
+    background: var(--accent);
+    border-color: var(--accent);
   }
   .entry__text {
     margin-top: var(--space-2);

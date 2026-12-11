@@ -7,7 +7,7 @@ import { quotes } from '../data/quotes';
     <section class="section container" aria-labelledby="quotes-title">
       <div class="section__head">
         <h2 id="quotes-title">What others say</h2>
-        <p class="quotes__note mono">Translated from German employer references</p>
+        <p class="quotes__note">Translated from German employer references</p>
       </div>
       <div class="quotes">
         {quotes.map((q) => (
@@ -17,7 +17,7 @@ import { quotes } from '../data/quotes';
             </blockquote>
             <figcaption>
               <span class="quote__source">{q.source}</span>
-              <span class="quote__role mono">{q.role}</span>
+              <span class="quote__role">{q.role}</span>
             </figcaption>
           </figure>
         ))}
@@ -28,7 +28,7 @@ import { quotes } from '../data/quotes';
 
 <style>
   .quotes__note {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     color: var(--muted);
   }
   .quotes {
@@ -52,6 +52,6 @@ import { quotes } from '../data/quotes';
   }
   .quote__role {
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
 </style>

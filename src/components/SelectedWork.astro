@@ -22,7 +22,7 @@ const filters = projectFilters(projects);
     </div>
   </div>
   <ul class="cards" role="list">
-    {projects.map((p, i) => <ProjectCard id={p.id} index={i} data={p.data} />)}
+    {projects.map((p, i) => <ProjectCard id={p.id} data={p.data} wide={i < 2} />)}
   </ul>
 </section>
 

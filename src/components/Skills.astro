@@ -10,7 +10,7 @@ import { skills } from '../data/skills';
     {
       skills.map((g) => (
         <div class="skills__group">
-          <dt class="mono">{g.group}</dt>
+          <dt>{g.group}</dt>
           <dd>{g.items.join(', ')}</dd>
         </div>
       ))
@@ -29,6 +29,7 @@ import { skills } from '../data/skills';
     gap: var(--space-5);
   }
   dt {
+    font-weight: 500;
     font-size: 0.85rem;
     color: var(--muted);
     padding-top: 0.15rem;

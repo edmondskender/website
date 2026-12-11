@@ -7,7 +7,7 @@ import Icon from './Icon.astro';
   <div class="hero__text">
     <h1 id="hero-title" class="hero__name">{site.name}</h1>
     <p class="hero__role">{site.role}</p>
-    <p class="hero__location mono">{site.location}</p>
+    <p class="hero__location">{site.location}</p>
     <p class="hero__status">
       <span class="hero__dot" aria-hidden="true"></span>
       {site.availability}
@@ -49,7 +49,7 @@ import Icon from './Icon.astro';
   .hero__location {
     margin-top: var(--space-2);
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
   .hero__status {
     display: flex;

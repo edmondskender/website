@@ -10,7 +10,7 @@ const links = [
   <nav class="container nav__inner" aria-label="Main">
     <a class="nav__mark mono" href="/" aria-label="Edmond Skender, home">ES<span class="nav__cursor">_</span></a>
     <ul class="nav__links" role="list">
-      {links.map((l) => <li><a class="mono" href={l.href}>{l.label}</a></li>)}
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </nav>
 </header>
@@ -56,7 +56,7 @@ const links = [
     list-style: none;
   }
   .nav__links a {
-    font-size: 0.875rem;
+    font-size: 0.9rem;
     color: var(--muted);
     text-decoration: none;
   }
