@@ -31,7 +31,7 @@ export const cvProjects: CvProject[] = [
   },
   {
     id: 'cifar10-mlp-vs-cnn',
-    stack: 'JAX, Flax, Optax',
+    stack: 'JAX, Flax, Optax, scikit-learn',
     en: {
       text: 'Ablation study from an MLP baseline (51.0%) to a compact, regularised CNN (82.6% test accuracy): optimisers, depth, convolutional blocks, BatchNorm, Dropout and data augmentation, three seeds each.',
     },

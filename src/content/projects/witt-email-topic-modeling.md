@@ -3,7 +3,7 @@ title: Topic Modeling of Customer E-Mails
 org: Witt Gruppe
 period: 10/2026 – present
 summary: Grouping customer-service e-mails by their reason with LLM summaries, embeddings and BERTopic, to spot customer problems and trends early.
-tags: [BERTopic, Sentence Transformers, UMAP, HDBSCAN, OpenAI API]
+tags: [BERTopic, Sentence Transformers, UMAP, HDBSCAN, OpenAI API, FastAPI]
 filter: nlp
 featured: true
 order: 2
@@ -33,4 +33,4 @@ The e-mails come without labels, and their topics are mixed and change over time
 
 ## Stack
 
-Python, pandas, OpenAI API on Azure (language and embedding models), Sentence Transformers, BERTopic, UMAP, HDBSCAN.
+Python, pandas, OpenAI API on Azure (language and embedding models), Sentence Transformers, BERTopic, UMAP, HDBSCAN, FastAPI.

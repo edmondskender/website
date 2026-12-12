@@ -49,18 +49,22 @@ describe('buildPipeline', () => {
     expect(edges.filter((e) => e.to === 'inova').map((e) => e.from)).toEqual(['C++', 'SystemC']);
   });
 
-  it('draws every edge without crossings for the real data', () => {
+  it('keeps crossings to the one the shared tools force, for the real data', () => {
     const { nodes, edges } = buildPipeline(input(published));
     const y = (id: string) => nodes.find((n) => n.id === id)!.y;
     const linked = (from: string, to: string) => edges.some((e) => e.from === from && e.to === to);
-    for (const a of edges) {
-      for (const b of edges) {
+    const crossings: string[] = [];
+    edges.forEach((a, i) =>
+      edges.slice(i + 1).forEach((b) => {
         // Two tools that both feed the same two pieces of work must cross once; that is fine.
-        if (linked(a.from, b.to) && linked(b.from, a.to)) continue;
+        if (linked(a.from, b.to) && linked(b.from, a.to)) return;
         // Otherwise two edges cross if their ends swap order between the columns.
-        expect((y(a.from) - y(b.from)) * (y(a.to) - y(b.to)), `${a.from}→${a.to} × ${b.from}→${b.to}`).toBeGreaterThanOrEqual(0);
-      }
-    }
+        if ((y(a.from) - y(b.from)) * (y(a.to) - y(b.to)) < 0) crossings.push(`${a.from}→${a.to} × ${b.from}→${b.to}`);
+      }),
+    );
+    // scikit-learn feeds CIFAR and the thesis, Flax and PyTorch one each: no order avoids this one
+    // (all group and tool orders were tried; this is the minimum).
+    expect(crossings).toEqual(['PyTorch→bachelor-thesis-overparameterization × scikit-learn→cifar10-mlp-vs-cnn']);
   });
 
   it('only links to work that exists', () => {

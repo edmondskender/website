@@ -28,7 +28,7 @@ export interface ToolSection {
   groups: ToolGroup[];
 }
 
-/** Sections, groups and tools in an order that keeps edges parallel (see the pipeline test). */
+/** Sections, groups and tools in the order with the fewest crossing edges (see the pipeline test). */
 export const toolSections: ToolSection[] = [
   {
     name: 'Python',
@@ -44,20 +44,20 @@ export const toolSections: ToolSection[] = [
         ],
       },
       {
-        name: 'data & classic ML',
-        de: 'Daten & klass. ML',
-        tools: [
-          { name: 'NumPy', projects: ['bachelor-thesis-overparameterization'] },
-          { name: 'scikit-learn', projects: ['bachelor-thesis-overparameterization'] },
-          { name: 'pandas', projects: ['bachelor-thesis-overparameterization'] },
-        ],
-      },
-      {
         name: 'deep learning',
         de: 'Deep Learning',
         tools: [
-          { name: 'PyTorch', projects: ['bachelor-thesis-overparameterization'] },
           { name: 'Flax', projects: ['cifar10-mlp-vs-cnn'] },
+          { name: 'PyTorch', projects: ['bachelor-thesis-overparameterization'] },
+        ],
+      },
+      {
+        name: 'data & classic ML',
+        de: 'Daten & klass. ML',
+        tools: [
+          { name: 'scikit-learn', projects: ['cifar10-mlp-vs-cnn', 'bachelor-thesis-overparameterization'] },
+          { name: 'NumPy', projects: ['bachelor-thesis-overparameterization'] },
+          { name: 'pandas', projects: ['bachelor-thesis-overparameterization', 'witt-email-topic-modeling'] },
         ],
       },
       {
@@ -68,6 +68,11 @@ export const toolSections: ToolSection[] = [
           { name: 'BERTopic', projects: ['witt-email-topic-modeling'] },
           { name: 'HDBSCAN', projects: ['witt-email-topic-modeling'] },
         ],
+      },
+      {
+        name: 'web & APIs',
+        de: 'Web & APIs',
+        tools: [{ name: 'FastAPI', projects: ['witt-email-topic-modeling'] }],
       },
     ],
   },

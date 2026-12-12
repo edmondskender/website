@@ -3,7 +3,7 @@ title: CIFAR-10 – MLP vs. CNN
 org: M.Sc. course Modern Machine Learning
 period: '2026'
 summary: 'An ablation study on CIFAR-10 in JAX and Flax, from an MLP baseline at 51% to a compact, regularised CNN at 82.6% test accuracy.'
-tags: [JAX, Flax, Optax, CNN, ablation study]
+tags: [JAX, Flax, Optax, scikit-learn, CNN, ablation study]
 filter: computer vision
 metric: 82.6% test
 featured: true
