@@ -1,8 +1,8 @@
 /**
  * Skills pipeline (components/Skills.astro): hovering or focusing a node lights
  * up every path through it, in both directions, and a caption says the same in
- * words. On first view the columns appear one after another and a pulse runs
- * once along the edges. The SVG itself is complete without this script.
+ * words. Each time the graph scrolls into view, the columns appear one after
+ * another and a pulse runs once along the edges. The SVG itself is complete without this script.
  */
 
 const svg = document.querySelector<SVGSVGElement>('[data-pipe]');
@@ -92,9 +92,9 @@ if (svg && caption) {
     if (!svg.contains(e.relatedTarget as Node | null)) clear();
   });
 
-  // Entrance, once, when the graph comes into view.
-  if (!reduceMotion && svg.getBoundingClientRect().top >= window.innerHeight * 0.7) {
-    svg.dataset.enter = 'waiting';
+  // Entrance whenever the graph scrolls into view, from either side: on first
+  // view, and again each time it has been fully off screen.
+  if (!reduceMotion) {
     const pulse = () => {
       const layer = svg.querySelector('[data-pipe-edges]')!;
       edges.forEach((e, i) => {
@@ -119,17 +119,34 @@ if (svg && caption) {
         requestAnimationFrame(step);
       });
     };
-    const observer = new IntersectionObserver(
+
+    let timers: number[] = [];
+    const stop = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      svg.querySelectorAll('.pipe__pulse').forEach((d) => d.remove());
+    };
+
+    if (svg.getBoundingClientRect().top >= window.innerHeight * 0.7) svg.dataset.enter = 'waiting';
+
+    // Play once it is in view (same trigger as the section reveal, reveal.ts).
+    new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        observer.disconnect();
+        if (svg.dataset.enter !== 'waiting' || !entries.some((e) => e.isIntersecting)) return;
         svg.dataset.enter = 'running';
-        setTimeout(pulse, 200);
-        setTimeout(() => delete svg.dataset.enter, 700);
+        timers.push(
+          window.setTimeout(pulse, 200),
+          window.setTimeout(() => delete svg.dataset.enter, 700),
+        );
       },
-      // Same trigger as the section reveal (reveal.ts), so both start together.
       { rootMargin: '0px 0px -10% 0px' },
-    );
-    observer.observe(svg);
+    ).observe(svg);
+
+    // Re-arm only when it is fully off screen, so nothing hides in view.
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) return;
+      stop();
+      svg.dataset.enter = 'waiting';
+    }).observe(svg);
   }
 }
