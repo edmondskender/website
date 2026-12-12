@@ -108,7 +108,6 @@ export function buildPipeline({ sections, targets }: PipelineInput): Pipeline {
           y,
           w: TOOL_W,
           label: t.name,
-          meta: used.length > 1 ? `×${used.length}` : undefined,
           idle: used.length === 0 || undefined,
         });
       });
