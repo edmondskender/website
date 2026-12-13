@@ -20,7 +20,7 @@ Headless Chrome, 1440×900, no GPU. Live site with simulated 4G (150 ms latency)
 
 | Idea | Baseline → Result | Verdict | Why |
 |---|---|---|---|
-| `Cache-Control: immutable` for `/_astro/*` (netlify.toml) | Reload: 12 × 304, load 483 ms → _measure after deploy_ | pending | Hashed file names never change content, so revalidating them is wasted round trips. |
+| `Cache-Control: immutable` for `/_astro/*` (netlify.toml) | Reload: 12 × 304, FCP 344 ms, load 483 ms, LCP ~1400 ms → 0 round trips (served from cache), FCP ~188 ms, load ~177 ms, LCP ~1260 ms (3 runs × 2 reloads, spread < 10 ms) | kept | Hashed file names never change content, so revalidating them is wasted round trips. |
 
 Ideas not tried yet: preload the two most used font files; lighter start
 (fewer overlapping entrance animations); check `backdrop-filter` on the nav over
