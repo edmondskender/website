@@ -149,8 +149,9 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
       border-radius: 50%;
       background: var(--accent);
       opacity: 0;
-      animation: dot-pulse 900ms ease-out backwards;
-      animation-delay: 800ms;
+      /* A soft ring keeps spreading from the dot, with a rest between rings.
+         Only transform and opacity, so it runs on the compositor. */
+      animation: dot-pulse 2400ms ease-out 800ms infinite backwards;
     }
   }
   @keyframes hero-in {
@@ -160,13 +161,14 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
     }
   }
   @keyframes dot-pulse {
-    from {
-      opacity: 0.6;
+    0% {
+      opacity: 0.5;
       transform: scale(1);
     }
-    to {
+    60%,
+    100% {
       opacity: 0;
-      transform: scale(3);
+      transform: scale(2.6);
     }
   }
   .hero__visual {
