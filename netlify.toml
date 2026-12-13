@@ -5,3 +5,11 @@
 [build.environment]
   # Astro 7.5 needs Node >= 22.23.4; a bare major uses that line's latest release.
   NODE_VERSION = "24"
+
+# Files in /_astro/ get a new name whenever their content changes, so the
+# browser may keep them for a year without asking again. Without this a reload
+# revalidates every script, stylesheet and font (12 round trips on the home page).
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

@@ -16,6 +16,14 @@ describe('netlify.toml', () => {
     expect(pinned).toMatch(/^\d+$/);
     expect(major(pinned!)).toBeGreaterThan(required);
   });
+
+  it('caches the hashed build assets in /_astro/ for good', () => {
+    const toml = readFileSync('netlify.toml', 'utf8');
+    const block = toml.match(/for\s*=\s*"\/_astro\/\*"[\s\S]*?Cache-Control\s*=\s*"([^"]+)"/)?.[1];
+    expect(block, 'a [[headers]] rule for /_astro/*').toBeDefined();
+    expect(block).toMatch(/immutable/);
+    expect(block).toMatch(/max-age=31536000/);
+  });
 });
 
 describe('repository', () => {
