@@ -34,6 +34,29 @@ test.describe('name decode', () => {
     await expect(page.locator('#hero-title')).toHaveClass(/is-decoded/);
   });
 
+  // A page prerendered from the address bar (or opened in a background tab)
+  // runs its script long before the first frame is drawn. The decode must
+  // still play in full once it is seen, not jump to the end.
+  test('plays in full when the first frame comes late', async ({ page }) => {
+    await page.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      const held: FrameRequestCallback[] = [];
+      let open = false;
+      window.requestAnimationFrame = (cb) => (open ? raf(cb) : (held.push(cb), 0));
+      setTimeout(() => {
+        open = true;
+        (window as unknown as { shownAt: number }).shownAt = performance.now();
+        held.splice(0).forEach((cb) => raf(cb));
+      }, 1500);
+    });
+    await page.goto('/');
+    await page.waitForFunction(() => (window as unknown as { shownAt?: number }).shownAt !== undefined);
+    await page.waitForTimeout(200);
+    await expect(page.locator('#hero-title [data-scrambling]').first()).toBeAttached();
+    await expect(page.locator('#hero-title')).toHaveClass(/is-decoded/);
+    expect(await glyphs(page)).toBe(NAME);
+  });
+
   test('is readable when the script is delayed', async ({ page }) => {
     await page.route('**/_astro/*.js', async (route) => {
       await new Promise((r) => setTimeout(r, 1500));
