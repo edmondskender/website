@@ -16,7 +16,6 @@ const { id, data, wide = false } = Astro.props;
     <h3 class="card__title">{data.title}</h3>
     <div class="card__top mono">
       <span>{data.period}</span>
-      {data.metric && <span class="card__metric">{data.metric}</span>}
     </div>
     {data.org && <p class="card__org">{data.org}</p>}
     <p class="card__summary">{data.summary}</p>
@@ -48,15 +47,8 @@ const { id, data, wide = false } = Astro.props;
   }
   .card__top {
     order: -1;
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
     font-size: 0.8rem;
     color: var(--muted);
-  }
-  .card__metric {
-    color: var(--accent);
-    text-align: right;
   }
   .card__title {
     margin-top: var(--space-5);
