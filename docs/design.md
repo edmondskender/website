@@ -26,7 +26,7 @@ Die neue Seite ersetzt die alte Seite unter `edmondskender.netlify.app`. Die alt
 
 - Effekte lenken vom Inhalt ab: Animationen sind dezent, Text und Projekte stehen im Vordergrund.
 - Erfundene Zahlen oder Kennzahlen. Es werden **nur belegbare Fakten** gezeigt.
-- Private Daten auf der Seite: Adresse, Telefonnummer und Geburtsdatum erscheinen nicht. Ein Foto gibt es auch nicht.
+- Private Daten auf der Seite: Adresse, Telefonnummer und Geburtsdatum erscheinen nicht. Ein Foto gibt es auch nicht. Ausnahme (von Edmond am 16.12.2026 bestätigt): Im GIF auf der Projektseite „Rock, Paper, Scissors“ ist er beim Spielen zu sehen.
 - Vertrauliche Firmeninhalte, z. B. interne Daten von BMW oder Witt. Projekte werden nur auf der Ebene beschrieben, die schon im Lebenslauf oder auf der alten Seite öffentlich war.
 
 ## Ansätze (Technik)

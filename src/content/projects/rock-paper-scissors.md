@@ -17,6 +17,13 @@ links:
     href: https://huggingface.co/edmondskender/gesten-detektor
 ---
 
+<a class="project__media" href="https://gesten-demo-38074801191.europe-west1.run.app" rel="noopener">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="/projects/rock-paper-scissors.webp" type="image/webp" />
+    <img src="/projects/rock-paper-scissors.gif" width="720" height="350" alt="One round of the game: scissors shown to the webcam beat the computer's paper. Opens the live demo." />
+  </picture>
+</a>
+
 ## Context
 
 Personal project that covers the whole life of a model: data, training, release, deployment and a web app that anyone can try. The detector finds hands in a webcam image and recognises six gestures. Three of them drive the game: fist is rock, palm is paper, peace is scissors.
