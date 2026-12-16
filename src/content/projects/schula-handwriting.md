@@ -6,7 +6,7 @@ summary: YOLO-based detection of crossed-out words in handwritten exam answers, 
 tags: [YOLO, OpenCV, data annotation, OCR, LLMs]
 filter: computer vision
 featured: true
-order: 4
+order: 5
 links:
   - label: Repository on GitHub
     href: https://github.com/DominikHommer/Schula

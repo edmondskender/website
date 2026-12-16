@@ -27,7 +27,7 @@ test.describe('project detail page', () => {
     const hrefs = await page.locator('li[data-filter] a[href^="/work/"]').evaluateAll((as) =>
       as.map((a) => a.getAttribute('href')!),
     );
-    expect(hrefs.length).toBe(6);
+    expect(hrefs.length).toBe(7);
     for (const href of hrefs) {
       const res = await page.goto(href);
       expect(res?.status(), href).toBe(200);
@@ -62,7 +62,7 @@ test('card links are announced by their project title first', async ({ page }) =
   await page.goto('/');
   const cards = page.locator('a.card');
   const titles = await page.locator('a.card .card__title').allTextContents();
-  expect(titles.length).toBe(6);
+  expect(titles.length).toBe(7);
   for (let i = 0; i < titles.length; i++) {
     // The accessible name of a link is its text content in DOM order.
     const name = (await cards.nth(i).textContent())?.trim() ?? '';

@@ -18,6 +18,7 @@ const published = [
   'cpp-image-class',
   'dfa-cpp',
   'witt-email-topic-modeling',
+  'rock-paper-scissors',
 ];
 
 describe('shortPeriod', () => {
@@ -49,7 +50,7 @@ describe('buildPipeline', () => {
     expect(edges.filter((e) => e.to === 'inova').map((e) => e.from)).toEqual(['C++', 'SystemC']);
   });
 
-  it('keeps crossings to the one the shared tools force, for the real data', () => {
+  it('keeps crossings to the few the shared tools force, for the real data', () => {
     const { nodes, edges } = buildPipeline(input(published));
     const y = (id: string) => nodes.find((n) => n.id === id)!.y;
     const linked = (from: string, to: string) => edges.some((e) => e.from === from && e.to === to);
@@ -62,9 +63,18 @@ describe('buildPipeline', () => {
         if ((y(a.from) - y(b.from)) * (y(a.to) - y(b.to)) < 0) crossings.push(`${a.from}→${a.to} × ${b.from}→${b.to}`);
       }),
     );
-    // scikit-learn feeds CIFAR and the thesis, Flax and PyTorch one each: no order avoids this one
-    // (all group and tool orders were tried; this is the minimum).
-    expect(crossings).toEqual(['PyTorch→bachelor-thesis-overparameterization × scikit-learn→cifar10-mlp-vs-cnn']);
+    // PyTorch, scikit-learn, pandas and FastAPI each feed two pieces of work, so some crossings are
+    // unavoidable (all group orders were tried; six is the minimum).
+    expect(crossings.sort()).toEqual(
+      [
+        'PyTorch→bachelor-thesis-overparameterization × scikit-learn→cifar10-mlp-vs-cnn',
+        'PyTorch→rock-paper-scissors × scikit-learn→cifar10-mlp-vs-cnn',
+        'PyTorch→rock-paper-scissors × scikit-learn→bachelor-thesis-overparameterization',
+        'PyTorch→rock-paper-scissors × NumPy→bachelor-thesis-overparameterization',
+        'PyTorch→rock-paper-scissors × pandas→bachelor-thesis-overparameterization',
+        'pandas→witt-email-topic-modeling × FastAPI→rock-paper-scissors',
+      ].sort(),
+    );
   });
 
   it('only links to work that exists', () => {

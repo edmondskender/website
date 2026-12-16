@@ -48,7 +48,7 @@ export const toolSections: ToolSection[] = [
         de: 'Deep Learning',
         tools: [
           { name: 'Flax', projects: ['cifar10-mlp-vs-cnn'] },
-          { name: 'PyTorch', projects: ['bachelor-thesis-overparameterization'] },
+          { name: 'PyTorch', projects: ['bachelor-thesis-overparameterization', 'rock-paper-scissors'] },
         ],
       },
       {
@@ -61,6 +61,11 @@ export const toolSections: ToolSection[] = [
         ],
       },
       {
+        name: 'web & APIs',
+        de: 'Web & APIs',
+        tools: [{ name: 'FastAPI', projects: ['rock-paper-scissors', 'witt-email-topic-modeling'] }],
+      },
+      {
         name: 'NLP',
         de: 'NLP',
         tools: [
@@ -68,11 +73,6 @@ export const toolSections: ToolSection[] = [
           { name: 'BERTopic', projects: ['witt-email-topic-modeling'] },
           { name: 'HDBSCAN', projects: ['witt-email-topic-modeling'] },
         ],
-      },
-      {
-        name: 'web & APIs',
-        de: 'Web & APIs',
-        tools: [{ name: 'FastAPI', projects: ['witt-email-topic-modeling'] }],
       },
     ],
   },
@@ -125,6 +125,7 @@ export const extraTargets: ExtraTarget[] = [
 export const projectLabels: Record<string, string> = {
   'schula-handwriting': 'Schula handwriting',
   'ukr-surgical-vision': 'UKR surgical vision',
+  'rock-paper-scissors': 'Rock, paper, scissors',
   'cifar10-mlp-vs-cnn': 'CIFAR-10 MLP vs CNN',
   'bachelor-thesis-overparameterization': 'Bachelor thesis',
   'bmw-anomaly-detection': 'BMW anomalies',

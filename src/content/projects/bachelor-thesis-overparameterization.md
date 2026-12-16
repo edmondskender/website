@@ -6,7 +6,7 @@ summary: An experimental study of how model complexity, interpolation and overpa
 tags: [double descent, ridgeless regression, random Fourier features, MLP, MNIST]
 filter: ml theory
 featured: true
-order: 5
+order: 6
 ---
 
 ## Context

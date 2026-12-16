@@ -7,7 +7,7 @@ tags: [JAX, Flax, Optax, scikit-learn, CNN, ablation study]
 filter: computer vision
 metric: 82.6% test
 featured: true
-order: 6
+order: 7
 ---
 
 ## Context
