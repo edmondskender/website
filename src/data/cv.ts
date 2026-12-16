@@ -17,6 +17,18 @@ export interface CvProject {
 
 export const cvProjects: CvProject[] = [
   {
+    id: 'rock-paper-scissors',
+    stack: 'Python, PyTorch, MLflow, ONNX, FastAPI, Docker, GitHub Actions, Google Cloud Run',
+    en: {
+      text: 'Webcam game with a self-trained hand-gesture detector (Faster R-CNN, 0.933 mAP@0.5 on people not seen in training), taken from raw data to a live demo: tracked training, model release by quality and latency limits, and automated tests and deployment.',
+    },
+    de: {
+      title: 'Schere, Stein, Papier – End-to-End-ML',
+      org: 'Eigenes Projekt',
+      text: 'Webcam-Spiel mit selbst trainiertem Handgesten-Detektor (Faster R-CNN, 0,933 mAP@0.5 auf Personen, die im Training nicht vorkamen), von den Rohdaten bis zur Live-Demo: protokolliertes Training, Modellfreigabe nach Qualitäts- und Latenzgrenzen sowie automatisierte Tests und Deployment.',
+    },
+  },
+  {
     id: 'bachelor-thesis-overparameterization',
     stack: 'Python, PyTorch, NumPy, scikit-learn, pandas',
     en: {

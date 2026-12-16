@@ -64,7 +64,7 @@ describe('buildPipeline', () => {
       }),
     );
     // PyTorch, scikit-learn, pandas and FastAPI each feed two pieces of work, so some crossings are
-    // unavoidable (all group orders were tried; six is the minimum).
+    // unavoidable (all group orders were tried; seven is the minimum).
     expect(crossings.sort()).toEqual(
       [
         'PyTorch→bachelor-thesis-overparameterization × scikit-learn→cifar10-mlp-vs-cnn',
@@ -72,6 +72,7 @@ describe('buildPipeline', () => {
         'PyTorch→rock-paper-scissors × scikit-learn→bachelor-thesis-overparameterization',
         'PyTorch→rock-paper-scissors × NumPy→bachelor-thesis-overparameterization',
         'PyTorch→rock-paper-scissors × pandas→bachelor-thesis-overparameterization',
+        'pandas→witt-email-topic-modeling × MLflow→rock-paper-scissors',
         'pandas→witt-email-topic-modeling × FastAPI→rock-paper-scissors',
       ].sort(),
     );

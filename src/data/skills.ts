@@ -61,6 +61,11 @@ export const toolSections: ToolSection[] = [
         ],
       },
       {
+        name: 'MLOps',
+        de: 'MLOps',
+        tools: [{ name: 'MLflow', projects: ['rock-paper-scissors'] }],
+      },
+      {
         name: 'web & APIs',
         de: 'Web & APIs',
         tools: [{ name: 'FastAPI', projects: ['rock-paper-scissors', 'witt-email-topic-modeling'] }],
