@@ -147,15 +147,20 @@ test.describe('section reveal', () => {
     }
   });
 
-  test('reveals only once', async ({ page }) => {
+  test('reveals again each time the section scrolls back into view', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#experience').scrollIntoViewIfNeeded();
-    await expect(page.locator('#experience')).toHaveAttribute('data-reveal', 'shown');
+    const section = page.locator('#experience');
+    const headOpacity = () => opacityOf(page, '#experience > .section__head');
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toHaveAttribute('data-reveal', 'shown');
+    await expect.poll(headOpacity).toBe('1');
+    // Fully off screen it is hidden again, ready for the next time.
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(300);
-    await page.locator('#experience').scrollIntoViewIfNeeded();
-    await expect(page.locator('#experience')).toHaveAttribute('data-reveal', 'shown');
-    expect(await opacityOf(page, '#experience > .section__head')).toBe('1');
+    await expect(section).toHaveAttribute('data-reveal', 'pending');
+    expect(await headOpacity()).toBe('0');
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toHaveAttribute('data-reveal', 'shown');
+    await expect.poll(headOpacity).toBe('1');
   });
 
   test('a nav jump shows the target at once', async ({ page }) => {
