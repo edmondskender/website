@@ -69,7 +69,7 @@ h1 { font-size: 76px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.
   <p class="role">${site.role.replace('&', '&amp;')}</p>
   <p class="loc">${site.location}</p>
 </div>
-<div class="url">edmondskender.netlify.app</div>
+<div class="url">edmondskender.de</div>
 </body></html>`;
 
 const browser = await chromium.launch();

@@ -5,7 +5,7 @@ export const site = {
   /** For the CV header. */
   city: 'Regensburg',
   /** Public address; also in astro.config.mjs (site). */
-  url: 'https://edmondskender.netlify.app',
+  url: 'https://edmondskender.de',
   availability:
     'M.Sc. Data Science student – open to working student roles and selected full-time opportunities.',
   email: 'skender.edmond@gmail.com',

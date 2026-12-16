@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { site } from '../../src/data/site';
 
 const DIST = 'dist';
-const SITE_URL = 'https://edmondskender.netlify.app';
+const SITE_URL = 'https://edmondskender.de';
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
