@@ -57,11 +57,13 @@ export function matchesFilter(project: { data: { filter: string } }, active: str
   return active === 'all' || project.data.filter === active;
 }
 
+const WIDE_CARDS = 3;
+
 /**
- * Card layout in the two-column grid: the first two cards span the full width,
+ * Card layout in the two-column grid: the first three cards span the full width,
  * the rest pair up; if one would be left alone in the last row, it spans too.
  */
 export function isWideCard(index: number, total: number): boolean {
-  if (index < 2) return true;
-  return index === total - 1 && (total - 2) % 2 === 1;
+  if (index < WIDE_CARDS) return true;
+  return index === total - 1 && (total - WIDE_CARDS) % 2 === 1;
 }

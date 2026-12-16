@@ -78,15 +78,14 @@ describe('matchesFilter', () => {
 describe('isWideCard', () => {
   const layout = (total: number) => Array.from({ length: total }, (_, i) => isWideCard(i, total));
 
-  it('makes the first two cards full width', () => {
-    expect(layout(4)).toEqual([true, true, false, false]);
+  it('makes the first three cards full width', () => {
+    expect(layout(5)).toEqual([true, true, true, false, false]);
   });
 
   it('never leaves a half-width card alone in the last row', () => {
-    expect(layout(5)).toEqual([true, true, false, false, true]);
-    expect(layout(3)).toEqual([true, true, true]);
-    expect(layout(6)).toEqual([true, true, false, false, false, false]);
-    expect(layout(7)).toEqual([true, true, false, false, false, false, true]);
+    expect(layout(4)).toEqual([true, true, true, true]);
+    expect(layout(6)).toEqual([true, true, true, false, false, true]);
+    expect(layout(7)).toEqual([true, true, true, false, false, false, false]);
   });
 
   it('handles one or two cards', () => {

@@ -7,7 +7,7 @@ tags: [PyTorch, Faster R-CNN, MLflow, ONNX, FastAPI, Docker, CI/CD, Google Cloud
 filter: computer vision
 metric: 0.933 mAP@0.5
 featured: true
-order: 3
+order: 1
 links:
   - label: Live demo (in German, needs a webcam)
     href: https://gesten-demo-38074801191.europe-west1.run.app
