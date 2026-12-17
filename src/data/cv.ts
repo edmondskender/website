@@ -29,6 +29,18 @@ export const cvProjects: CvProject[] = [
     },
   },
   {
+    id: 'dictation-cleanup',
+    stack: 'Python, PyTorch, Hugging Face TRL, PEFT, MLflow, llama.cpp',
+    en: {
+      text: 'Local language model that cleans up German dictation before it is pasted: Qwen3.5-2B fine-tuned with LoRA on 3,197 pairs from a teacher model and served with llama.cpp. 5.3% word error rate, ahead of an untrained 9B model, in 132 ms per dictation.',
+    },
+    de: {
+      title: 'Diktat-Aufräumer – feingetuntes lokales LLM',
+      org: 'Eigenes Projekt',
+      text: 'Lokales Sprachmodell, das deutsche Diktate vor dem Einfügen aufräumt: Qwen3.5-2B, mit LoRA auf 3.197 Paaren eines Lehrermodells feingetunt und mit llama.cpp betrieben. 5,3 % Wortfehlerrate, besser als ein untrainiertes 9B-Modell, bei 132 ms pro Diktat.',
+    },
+  },
+  {
     id: 'bachelor-thesis-overparameterization',
     stack: 'Python, PyTorch, NumPy, scikit-learn, pandas',
     en: {
@@ -72,14 +84,6 @@ export const cvProjects: CvProject[] = [
     de: {
       title: 'Eigene Bildklasse in C++',
       text: 'Eine RGB-Bildklasse mit PNG-Laden und -Speichern, Pixelzugriff, manueller Speicherverwaltung sowie Copy- und Move-Semantik.',
-    },
-  },
-  {
-    id: 'dfa-cpp',
-    stack: 'C++, CMake',
-    de: {
-      title: 'Deterministischer endlicher Automat in C++',
-      text: 'Eine C++-Klasse, die einen deterministischen endlichen Automaten aus einer Textdatei lädt und prüft, ob Eingabewörter akzeptiert werden.',
     },
   },
 ];
