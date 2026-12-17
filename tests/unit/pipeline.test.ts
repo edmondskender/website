@@ -19,6 +19,7 @@ const published = [
   'dfa-cpp',
   'witt-email-topic-modeling',
   'rock-paper-scissors',
+  'dictation-cleanup',
 ];
 
 describe('shortPeriod', () => {

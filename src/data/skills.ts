@@ -79,6 +79,14 @@ export const toolSections: ToolSection[] = [
           { name: 'HDBSCAN', projects: ['witt-email-topic-modeling'] },
         ],
       },
+      {
+        name: 'LLM fine-tuning',
+        de: 'LLM-Feintuning',
+        tools: [
+          { name: 'LoRA', projects: ['dictation-cleanup'] },
+          { name: 'QLoRA', projects: ['dictation-cleanup'] },
+        ],
+      },
     ],
   },
   {
@@ -137,6 +145,7 @@ export const projectLabels: Record<string, string> = {
   'cpp-image-class': 'C++ image class',
   'dfa-cpp': 'C++ finite automaton',
   'witt-email-topic-modeling': 'Witt topic modeling',
+  'dictation-cleanup': 'Dictation cleanup',
 };
 
 export const spokenLanguages = [
