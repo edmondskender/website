@@ -78,11 +78,14 @@ Jede Seite hat dieselbe Struktur: Kontext (Organisation, Zeitraum, Rolle) → Pr
 
 | # | Projekt | Quelle | Filter |
 |---|---|---|---|
-| 01 | Anomaly Detection for Conveyor Systems – BMW Group | alte Seite /projects/1, BMW-Zeugnis | time series |
-| 02 | Real-time Computer Vision for Laparoscopic Surgery – UKR | alte Seite /projects/2, UKR-Zeugnis | computer vision |
-| 03 | Topic Modeling of Customer E-Mails – Witt Gruppe | **Platzhalter**, Inhalt folgt vom Arbeitslaptop | nlp |
-| 04 | Schula – Detecting crossed-out words in handwriting | Lebenslauf, GitHub `DominikHommer/Schula` | computer vision |
-| 05 | Bachelor Thesis – Overparameterization & Generalization | Lebenslauf, Google Drive | ml theory |
+| 01 | Rock, Paper, Scissors – End-to-End ML | GitHub `edmondskender/endtoendml` | computer vision |
+| 02 | Dictation Cleanup – a Fine-tuned Local LLM | GitHub `edmondskender/diktat-aufraeumer` (README) | nlp |
+| 03 | Anomaly Detection for Conveyor Systems – BMW Group | alte Seite /projects/1, BMW-Zeugnis | time series |
+| 04 | Topic Modeling of Customer E-Mails – Witt Gruppe | **Platzhalter**, Inhalt folgt vom Arbeitslaptop | nlp |
+| 05 | Real-time Computer Vision for Laparoscopic Surgery – UKR | alte Seite /projects/2, UKR-Zeugnis | computer vision |
+| 06 | Schula – Detecting crossed-out words in handwriting | Lebenslauf, GitHub `DominikHommer/Schula` | computer vision |
+| 07 | Bachelor Thesis – Overparameterization & Generalization | Lebenslauf, Google Drive | ml theory |
+| 08 | CIFAR-10 – MLP vs. CNN | Lebenslauf | computer vision |
 
 Das Witt-Projekt wird so lange **nicht veröffentlicht**, bis der Inhalt da ist (Entwurfs-Flag in der Markdown-Datei). Eine leere Kachel wird nicht angezeigt.
 

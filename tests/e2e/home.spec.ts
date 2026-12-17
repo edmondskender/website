@@ -225,7 +225,7 @@ test.describe('without JavaScript', () => {
 
   test('shows all featured projects, hides the chips and keeps a static cloud', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('li[data-filter]:visible')).toHaveCount(7);
+    await expect(page.locator('li[data-filter]:visible')).toHaveCount(8);
     await expect(page.locator('[data-filter-bar]')).toBeHidden();
     const fallback = page.locator('[data-cloud-fallback]');
     await expect(fallback).toBeVisible();
