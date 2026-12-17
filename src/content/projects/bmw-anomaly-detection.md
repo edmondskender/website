@@ -7,7 +7,7 @@ tags: [Splunk SPL, anomaly detection, dashboards, alerting]
 filter: time series
 metric: 8 months
 featured: true
-order: 3
+order: 4
 ---
 
 ## Context

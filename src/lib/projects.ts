@@ -61,9 +61,8 @@ const WIDE_CARDS = 3;
 
 /**
  * Card layout in the two-column grid: the first three cards span the full width,
- * the rest pair up; if one would be left alone in the last row, it spans too.
+ * the rest pair up; a card left alone in the last row stays half width.
  */
-export function isWideCard(index: number, total: number): boolean {
-  if (index < WIDE_CARDS) return true;
-  return index === total - 1 && (total - WIDE_CARDS) % 2 === 1;
+export function isWideCard(index: number, _total: number): boolean {
+  return index < WIDE_CARDS;
 }

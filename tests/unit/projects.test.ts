@@ -82,10 +82,9 @@ describe('isWideCard', () => {
     expect(layout(5)).toEqual([true, true, true, false, false]);
   });
 
-  it('never leaves a half-width card alone in the last row', () => {
-    expect(layout(4)).toEqual([true, true, true, true]);
-    expect(layout(6)).toEqual([true, true, true, false, false, true]);
-    expect(layout(7)).toEqual([true, true, true, false, false, false, false]);
+  it('keeps a card alone in the last row at half width', () => {
+    expect(layout(4)).toEqual([true, true, true, false]);
+    expect(layout(8)).toEqual([true, true, true, false, false, false, false, false]);
   });
 
   it('handles one or two cards', () => {
