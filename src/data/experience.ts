@@ -27,6 +27,7 @@ export const experience: ExperienceItem[] = [
     de: {
       role: 'Werkstudent Data Science',
       org: 'Witt Gruppe, Weiden',
+      text: 'Clustering von Kundenservice-E-Mails mit LLM-Zusammenfassungen, Embeddings und BERTopic, um Kundenprobleme und Trends frühzeitig zu erkennen.',
       cv: [
         'Gruppierung von Kundenservice-E-Mails nach ihrem Anliegen, um Kundenprobleme und Trends früh zu erkennen.',
         'Bereinigung der E-Mails und Maskierung personenbezogener Daten; Zusammenfassung jeder E-Mail mit einem OpenAI-Modell über die Azure-API des Unternehmens und Embedding der Zusammenfassungen, im Vergleich von Azure- und lokalen Sentence-Transformers-Modellen.',
@@ -71,6 +72,7 @@ export const experience: ExperienceItem[] = [
     de: {
       role: 'Werkstudent System Engineering',
       org: 'Inova Semiconductors, München',
+      text: 'System Engineering von Mikrochips mit C++ und SystemC. Entwicklung eines Python-Tools zur Migration von Issues, Kommentaren und Anhängen von Gitea nach GitLab.',
       cv: [
         'System Engineering von Mikrochips mit C++ und SystemC.',
         'Entwicklung eines Python-CLI-Tools, das Issues, Kommentare und Anhänge über die REST-APIs von Gitea nach GitLab migriert und dank Duplikaterkennung und Upload-Cache sicher neu gestartet werden kann.',
@@ -91,6 +93,7 @@ export const experience: ExperienceItem[] = [
     de: {
       role: 'Praktikant Predictive Maintenance',
       org: 'BMW Group, Regensburg',
+      text: 'Analyse von Daten vernetzter Förderanlagen mit Splunk, Entwicklung einer Anomalieerkennung zur frühzeitigen Fehlererkennung sowie Aufbau von Monitoring-Dashboards und automatisierten Alarmen.',
       cv: [
         'Analyse von Wirkstrom- und Barcode-Qualitätsdaten vernetzter Förderanlagen in Splunk.',
         'Ablösung statischer Grenzwerte durch gerätespezifische, gleitende Schwellwerte, berechnet in Splunk SPL.',
@@ -111,6 +114,7 @@ export const experience: ExperienceItem[] = [
     de: {
       role: 'Studentische Hilfskraft Künstliche Intelligenz',
       org: 'Universitätsklinikum Regensburg',
+      text: 'Erforschung KI-basierter Bilderkennung für Operationen, die kritische anatomische Strukturen hervorhebt und Chirurginnen und Chirurgen unterstützt.',
       cv: [
         'Machbarkeitsstudie zur Echtzeit-Erkennung anatomischer Strukturen für die laparoskopische Chirurgie.',
         'Training von YOLO-Modellen auf annotierten Datensätzen und Live-Erkennung auf Videos mit CUDA und OpenCV.',

@@ -8,6 +8,8 @@ export const site = {
   url: 'https://edmondskender.de',
   availability:
     'M.Sc. Data Science student – open to working student roles and selected full-time opportunities.',
+  availabilityDe:
+    'M.Sc.-Student Data Science – offen für Werkstudentenstellen und ausgewählte Vollzeitstellen.',
   email: 'skender.edmond@gmail.com',
   links: {
     github: 'https://github.com/edmondskender',

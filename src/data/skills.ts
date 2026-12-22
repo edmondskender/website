@@ -122,6 +122,7 @@ export interface ExtraTarget {
   title: string;
   period: string;
   href: string;
+  de: { label: string; title: string };
 }
 
 export const extraTargets: ExtraTarget[] = [
@@ -131,6 +132,10 @@ export const extraTargets: ExtraTarget[] = [
     title: 'Working Student, System Engineering · Inova Semiconductors',
     period: '04/2025 – 09/2025',
     href: '/#experience',
+    de: {
+      label: 'Inova System Engineering',
+      title: 'Werkstudent System Engineering · Inova Semiconductors',
+    },
   },
 ];
 
@@ -146,6 +151,19 @@ export const projectLabels: Record<string, string> = {
   'dfa-cpp': 'C++ finite automaton',
   'witt-email-topic-modeling': 'Witt topic modeling',
   'dictation-cleanup': 'Dictation cleanup',
+};
+
+export const projectLabelsDe: Record<string, string> = {
+  'schula-handwriting': 'Schula Handschrift',
+  'ukr-surgical-vision': 'UKR Chirurgie',
+  'rock-paper-scissors': 'Schere, Stein, Papier',
+  'cifar10-mlp-vs-cnn': 'CIFAR-10 MLP vs CNN',
+  'bachelor-thesis-overparameterization': 'Bachelorarbeit',
+  'bmw-anomaly-detection': 'BMW Anomalien',
+  'cpp-image-class': 'C++ Bildklasse',
+  'dfa-cpp': 'C++ endlicher Automat',
+  'witt-email-topic-modeling': 'Witt Topic Modeling',
+  'dictation-cleanup': 'Diktat-Bereinigung',
 };
 
 export const spokenLanguages = [
