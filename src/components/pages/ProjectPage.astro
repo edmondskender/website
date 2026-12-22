@@ -1,0 +1,145 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../Nav.astro';
+import Footer from '../Footer.astro';
+import { site } from '../../data/site';
+import { localizedPath, type Locale } from '../../i18n/locales';
+import { getMessages } from '../../i18n/messages';
+import type { ProjectData } from '../../lib/projects';
+
+interface Props {
+  locale: Locale;
+  data: ProjectData;
+}
+
+const { locale, data } = Astro.props;
+const messages = getMessages(locale);
+const { title, org, period, tags, metric, links } = data;
+const meta = [org, period].filter(Boolean);
+---
+
+<Base title={`${title} — ${site.name}`} description={data.summary} locale={locale} localized>
+  <Nav locale={locale} switchPathname={Astro.url.pathname} />
+  <main id="main" class="container project">
+    <a class="project__back" href={`${localizedPath(locale, '/')}#work`}>{messages.project.allWork}</a>
+    <header class="project__head">
+      <h1>{title}</h1>
+      <p class="project__meta mono" data-project-meta>
+        {meta.map((item, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span>{item}</span></>)}
+        {metric && <><span aria-hidden="true"> · </span><span class="project__metric">{metric}</span></>}
+      </p>
+      <p class="project__tags">{tags.join(' · ')}</p>
+    </header>
+
+    <div class="project__body">
+      <slot />
+    </div>
+
+    {
+      links && links.length > 0 && (
+        <section class="project__links" aria-labelledby="links-title">
+          <h2 id="links-title" class="label">{messages.project.links}</h2>
+          <ul role="list">
+            {links.map((link) => (
+              <li>
+                <a href={link.href} rel="noopener">{link.label} ↗</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <p class="project__cta">
+      {messages.project.interested} <a href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .project {
+    max-width: 46rem;
+    padding-top: var(--space-6);
+  }
+  .project__back {
+    display: inline-block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .project__back:hover {
+    color: var(--text);
+  }
+  .project__head {
+    margin-top: var(--space-6);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .project__head h1 {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .project__meta {
+    margin-top: var(--space-4);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .project__metric {
+    color: var(--accent);
+  }
+  .project__tags {
+    margin-top: var(--space-2);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .project__body {
+    margin-top: var(--space-5);
+    line-height: 1.7;
+  }
+  .project__body :global(.project__media) {
+    display: block;
+  }
+  .project__body :global(.project__media img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+  }
+  .project__body :global(h2) {
+    margin-top: var(--space-6);
+    font-size: 1.15rem;
+  }
+  .project__body :global(p),
+  .project__body :global(ul) {
+    margin-top: var(--space-3);
+    max-width: 65ch;
+  }
+  .project__body :global(ul) {
+    padding-left: 1.2em;
+  }
+  .project__body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .project__links {
+    margin-top: var(--space-6);
+  }
+  .project__links ul {
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+  .project__cta {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .project__cta a {
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+</style>

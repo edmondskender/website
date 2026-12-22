@@ -72,6 +72,38 @@ test('German home localizes every section and keeps project links in German', as
   }
 });
 
+test('German project pages work as deep links and switch to the same English project', async ({ page }) => {
+  const path = '/de/work/bmw-anomaly-detection/';
+  const response = await page.goto(path);
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anomalieerkennung für Fördersysteme');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anomalieerkennung für Fördersysteme');
+  for (const heading of ['Kontext', 'Problem', 'Vorgehen', 'Ergebnis', 'Technologien']) {
+    await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+  }
+  await expect(page.getByRole('link', { name: '← Alle Projekte' })).toHaveAttribute('href', '/de/#work');
+  await expect(page.locator('.project__cta')).toContainText('Interesse?');
+
+  await page.getByRole('link', { name: 'Zu Englisch wechseln' }).click();
+  await expect(page).toHaveURL(/\/work\/bmw-anomaly-detection\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anomaly Detection for Conveyor Systems');
+  await page.getByRole('link', { name: 'Switch to German' }).click();
+  await expect(page).toHaveURL(/\/de\/work\/bmw-anomaly-detection\/$/);
+});
+
+test('every German featured card opens a German project page', async ({ page }) => {
+  await page.goto('/de/');
+  const hrefs = await page.locator('a.card').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  expect(hrefs).toHaveLength(8);
+  for (const href of hrefs) {
+    const response = await page.goto(href);
+    expect(response?.status(), href).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+});
+
 test.describe('language switching without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

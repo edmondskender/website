@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from 'astro:content';
+import ProjectPage from '../../../components/pages/ProjectPage.astro';
+import { featuredProjects } from '../../../lib/projects';
+
+export async function getStaticPaths() {
+  // German drafts are excluded just like their English counterparts.
+  const projects = featuredProjects(await getCollection('projectsDe'));
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<ProjectPage locale="de" data={entry.data}>
+  <Content />
+</ProjectPage>
