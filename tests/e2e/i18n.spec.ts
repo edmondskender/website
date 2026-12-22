@@ -137,6 +137,32 @@ test('every German featured card opens a German project page', async ({ page }) 
   }
 });
 
+test('German 404 is noindex and does not hide real projects', async ({ page }) => {
+  // Astro preview does not emulate Netlify's /de/* redirect rule; the rule itself
+  // is covered in deploy-config.test.ts, so exercise the generated page directly.
+  const response = await page.goto('/de/404/');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seite nicht gefunden');
+  await expect(page.getByRole('link', { name: 'Zurück zur Startseite' })).toHaveAttribute('href', '/de/');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
+
+  const project = await page.goto('/de/work/bmw-anomaly-detection/');
+  expect(project?.status()).toBe(200);
+});
+
+test('English unknown paths keep their noindex English 404', async ({ page }) => {
+  const response = await page.goto('/does-not-exist');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
+});
+
 test.describe('language switching without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

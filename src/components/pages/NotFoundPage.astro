@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../Nav.astro';
+import Footer from '../Footer.astro';
+import { site } from '../../data/site';
+import { localizedPath, type Locale } from '../../i18n/locales';
+import { getMessages } from '../../i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+---
+
+<Base title={`${messages.notFound.title} — ${site.name}`} description={messages.notFound.description} locale={locale} noindex>
+  <Nav locale={locale} />
+  <main id="main" class="container notfound">
+    <p class="label">404</p>
+    <h1>{messages.notFound.title}</h1>
+    <p class="notfound__text">{messages.notFound.text}</p>
+    <a class="btn" href={localizedPath(locale, '/')}>{messages.notFound.back}</a>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .notfound {
+    padding-block: var(--space-8);
+  }
+  .notfound h1 {
+    margin-top: var(--space-3);
+    font-size: clamp(2rem, 6vw, 3.25rem);
+  }
+  .notfound__text {
+    margin-block: var(--space-4) var(--space-5);
+    color: var(--muted);
+  }
+</style>

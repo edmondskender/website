@@ -17,6 +17,12 @@ describe('netlify.toml', () => {
     expect(major(pinned!)).toBeGreaterThan(required);
   });
 
+  it('serves the German 404 only for unresolved German paths', () => {
+    const toml = readFileSync('netlify.toml', 'utf8');
+    const rule = toml.match(/\[\[redirects\]\][\s\S]*?from\s*=\s*"\/de\/\*"[\s\S]*?to\s*=\s*"\/de\/404\/index\.html"[\s\S]*?status\s*=\s*404/);
+    expect(rule).not.toBeNull();
+  });
+
   it('caches the hashed build assets in /_astro/ for good', () => {
     const toml = readFileSync('netlify.toml', 'utf8');
     const block = toml.match(/for\s*=\s*"\/_astro\/\*"[\s\S]*?Cache-Control\s*=\s*"([^"]+)"/)?.[1];
