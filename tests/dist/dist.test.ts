@@ -129,7 +129,7 @@ describe('dist output', () => {
       const html = read(f);
       const rel = relative(DIST, f);
       const canonical = attr(html, /<link[^>]*rel="canonical"[^>]*href="([^"]*)"/);
-      if (rel === '404.html') {
+      if (rel === '404.html' || rel === 'de/404/index.html') {
         expect(canonical, f).toBeUndefined();
         expect(meta(html, 'name', 'robots'), f).toBe('noindex');
         continue;

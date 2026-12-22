@@ -163,6 +163,45 @@ test('English unknown paths keep their noindex English 404', async ({ page }) =>
   await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
 });
 
+for (const width of [320, 390]) {
+  test.describe(`German navigation at ${width}px`, () => {
+    test.use({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true });
+
+    test('keeps pages overflow-free and every navigation choice visible', async ({ page }) => {
+      for (const path of ['/de/', '/de/work/bmw-anomaly-detection/', '/de/404/']) {
+        await page.goto(path);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `horizontal overflow on ${path} at ${width}px`).toBeLessThanOrEqual(0);
+      }
+
+      await page.goto('/de/');
+      const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+      for (const label of ['projekte', 'erfahrung', 'kontakt']) {
+        await expect(nav.getByRole('link', { name: label })).toBeVisible();
+      }
+      const languages = page.getByRole('group', { name: 'Sprache wählen' });
+      await expect(languages.getByRole('link', { name: 'Zu Englisch wechseln' })).toBeVisible();
+      await expect(languages.locator('[aria-current="page"]')).toHaveCount(1);
+      await expect(languages.locator('[aria-current="page"]')).toHaveText('DE');
+    });
+
+    test('switches by keyboard with a visible focus indicator', async ({ page }) => {
+      await page.goto('/de/');
+      const english = page.getByRole('link', { name: 'Zu Englisch wechseln' });
+      for (let presses = 0; presses < 12 && !(await english.evaluate((link) => link === document.activeElement)); presses++) {
+        await page.keyboard.press('Tab');
+      }
+      await expect(english).toBeFocused();
+      expect(await english.evaluate((link) => getComputedStyle(link).outlineWidth)).not.toBe('0px');
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    });
+  });
+}
+
 test.describe('language switching without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
