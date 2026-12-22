@@ -1,14 +1,26 @@
 ---
-import { getCollection } from 'astro:content';
 import { site } from '../data/site';
+import { getLocalizedProjects } from '../lib/localized-projects';
 import { featuredProjects, projectFilters } from '../lib/projects';
 import { CLOUD, INITIAL_VIEW, generateClusters, labelPosition, project, projectedCentres } from '../lib/cloud';
+import type { Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
 import Icon from './Icon.astro';
 
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+
 // One cluster per topic of the featured projects; same data as the canvas.
-const featured = featuredProjects(await getCollection('projects'));
+const featured = featuredProjects(await getLocalizedProjects(locale));
 const topics = projectFilters(featured);
-const topicData = topics.map((topic) => ({ topic, count: featured.filter((p) => p.data.filter === topic).length }));
+const topicData = topics.map((topic) => ({
+  topic,
+  label: messages.filters[topic],
+  count: featured.filter((p) => p.data.filter === topic).length,
+}));
 const points = generateClusters(CLOUD.seed, topics.length, CLOUD.perCluster);
 // Seen from the canvas's first view, back points first, so the picture matches.
 const drawn = points.map((p) => project(p, INITIAL_VIEW)).sort((a, b) => a.depth - b.depth);
@@ -32,15 +44,15 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
     <p class="hero__location" style="--i: 1">{site.location}</p>
     <p class="hero__status" style="--i: 2">
       <span class="hero__dot" aria-hidden="true"></span>
-      {site.availability}
+      {locale === 'de' ? site.availabilityDe : site.availability}
     </p>
     <div class="hero__actions" style="--i: 3">
-      <a class="btn btn--primary" href="#work">View work</a>
-      <a class="btn" href={site.cvPath} download>CV ↓</a>
-      <a class="icon-link" href={site.links.github} aria-label="GitHub profile" rel="me">
+      <a class="btn btn--primary" href="#work">{messages.hero.viewWork}</a>
+      <a class="btn" href={site.cvPath} download>{messages.hero.cv}</a>
+      <a class="icon-link" href={site.links.github} aria-label={messages.hero.githubProfile} rel="me">
         <Icon name="github" />
       </a>
-      <a class="icon-link" href={site.links.linkedin} aria-label="LinkedIn profile" rel="me">
+      <a class="icon-link" href={site.links.linkedin} aria-label={messages.hero.linkedinProfile} rel="me">
         <Icon name="linkedin" />
       </a>
     </div>
@@ -55,7 +67,7 @@ const toView = (v: number) => (CLOUD.pad + v * (1 - 2 * CLOUD.pad)) * VIEW;
       {
         labels.map((l) => (
           <text x={toView(l.x).toFixed(1)} y={toView(l.y).toFixed(1)} text-anchor="middle">
-            {l.text}
+            {messages.filters[l.text]}
           </text>
         ))
       }

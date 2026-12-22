@@ -1,16 +1,20 @@
 ---
 import type { ProjectData } from '../lib/projects';
+import { localizedPath, type Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
 
 interface Props {
   id: string;
   data: ProjectData;
   wide?: boolean;
+  locale: Locale;
 }
-const { id, data, wide = false } = Astro.props;
+const { id, data, wide = false, locale } = Astro.props;
+const messages = getMessages(locale);
 ---
 
 <li class:list={['card-item', { 'card-item--wide': wide }]} data-filter={data.filter}>
-  <a class="card" href={`/work/${id}/`}>
+  <a class="card" href={localizedPath(locale, `/work/${id}/`)}>
     <!-- Title first in the DOM, so the link is announced by its title;
          the period row is moved above it visually with `order`. -->
     <h3 class="card__title">{data.title}</h3>
@@ -20,7 +24,7 @@ const { id, data, wide = false } = Astro.props;
     {data.org && <p class="card__org">{data.org}</p>}
     <p class="card__summary">{data.summary}</p>
     <p class="card__tags mono">
-      <span class="visually-hidden">Tools and topics: </span>{data.tags.join(', ')}
+      <span class="visually-hidden">{messages.work.toolsAria}</span>{data.tags.join(', ')}
     </p>
   </a>
 </li>

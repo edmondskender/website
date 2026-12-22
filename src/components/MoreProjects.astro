@@ -1,8 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import { moreProjects } from '../lib/projects';
+import { getLocalizedProjects } from '../lib/localized-projects';
+import type { Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
 
-const projects = moreProjects(await getCollection('projects'));
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const projects = moreProjects(await getLocalizedProjects(locale));
 const yearOf = (period: string) => period.match(/\d{4}/g)?.at(-1) ?? period;
 ---
 
@@ -10,7 +17,7 @@ const yearOf = (period: string) => period.match(/\d{4}/g)?.at(-1) ?? period;
   projects.length > 0 && (
     <section id="more" class="section container" aria-labelledby="more-title">
       <div class="section__head">
-        <h2 id="more-title">More projects</h2>
+        <h2 id="more-title">{messages.work.moreTitle}</h2>
       </div>
       <ul class="rows" role="list">
         {projects.map((p) => (
@@ -20,12 +27,12 @@ const yearOf = (period: string) => period.match(/\d{4}/g)?.at(-1) ?? period;
               <p class="row__text">{p.data.summary}</p>
             </div>
             <p class="row__meta mono">
-              <span>{p.data.filter}</span>
+              <span>{messages.filters[p.data.filter]}</span>
               <span>{yearOf(p.data.period)}</span>
               {p.data.links?.map((l) => (
                 <a href={l.href} rel="noopener">
                   {l.label}
-                  <span class="visually-hidden"> for {p.data.title}</span>
+                  <span class="visually-hidden">{messages.work.linkFor('', p.data.title)}</span>
                 </a>
               ))}
             </p>

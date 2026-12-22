@@ -38,6 +38,8 @@ export interface Messages {
   skills: {
     title: string;
     workSuffix: string;
+    toolsLabel: string;
+    workLabel: string;
     lede: string;
     caption: string;
     noPublicProjectYet: string;
@@ -102,6 +104,8 @@ const en: Messages = {
   skills: {
     title: 'Skills',
     workSuffix: '→ work',
+    toolsLabel: 'libraries & tools',
+    workLabel: 'work',
     lede: 'Libraries and tools by language, and the work they ended up in.',
     caption: 'Hover or tab through a node to follow its path.',
     noPublicProjectYet: 'no public project yet',
@@ -163,6 +167,8 @@ const de: Messages = {
   skills: {
     title: 'Skills',
     workSuffix: '→ Projekte',
+    toolsLabel: 'Bibliotheken & Tools',
+    workLabel: 'Projekte',
     lede: 'Bibliotheken und Tools nach Programmiersprache und die Projekte, in denen sie zum Einsatz kamen.',
     caption: 'Fahre über einen Knoten oder nutze die Tabulatortaste, um seinem Pfad zu folgen.',
     noPublicProjectYet: 'noch kein öffentliches Projekt',

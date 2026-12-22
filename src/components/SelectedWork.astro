@@ -1,21 +1,28 @@
 ---
-import { getCollection } from 'astro:content';
+import { getLocalizedProjects } from '../lib/localized-projects';
 import { featuredProjects, isWideCard, projectFilters } from '../lib/projects';
+import type { Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
 import ProjectCard from './ProjectCard.astro';
 
-const projects = featuredProjects(await getCollection('projects'));
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const projects = featuredProjects(await getLocalizedProjects(locale));
 const filters = projectFilters(projects);
 ---
 
 <section id="work" class="section container" aria-labelledby="work-title">
   <div class="section__head">
-    <h2 id="work-title">Selected work</h2>
-    <div class="filter-bar" data-filter-bar hidden role="group" aria-label="Filter projects by topic">
-      <button type="button" class="chip mono" data-filter-value="all" aria-pressed="true">all</button>
+    <h2 id="work-title">{messages.work.title}</h2>
+    <div class="filter-bar" data-filter-bar hidden role="group" aria-label={messages.work.filterAria}>
+      <button type="button" class="chip mono" data-filter-value="all" aria-pressed="true">{messages.filters.all}</button>
       {
         filters.map((f) => (
           <button type="button" class="chip mono" data-filter-value={f} aria-pressed="false">
-            {f}
+            {messages.filters[f]}
           </button>
         ))
       }
@@ -23,7 +30,7 @@ const filters = projectFilters(projects);
   </div>
   <p class="visually-hidden" aria-live="polite" data-filter-status></p>
   <ul class="cards" role="list">
-    {projects.map((p, i) => <ProjectCard id={p.id} data={p.data} wide={isWideCard(i, projects.length)} />)}
+    {projects.map((p, i) => <ProjectCard id={p.id} data={p.data} locale={locale} wide={isWideCard(i, projects.length)} />)}
   </ul>
 </section>
 

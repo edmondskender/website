@@ -29,13 +29,13 @@ const messages = getMessages(locale);
 >
   <Nav locale={locale} switchPathname={Astro.url.pathname} />
   <main id="main">
-    <Hero />
-    <SelectedWork />
-    <MoreProjects />
-    <Experience />
-    <Skills />
-    <Quotes />
-    <Contact />
+    <Hero locale={locale} />
+    <SelectedWork locale={locale} />
+    <MoreProjects locale={locale} />
+    <Experience locale={locale} />
+    <Skills locale={locale} />
+    <Quotes locale={locale} />
+    <Contact locale={locale} />
   </main>
   <Footer />
   <script>

@@ -35,6 +35,41 @@ test('English home keeps its URLs, navigation and metadata', async ({ page }) =>
   await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute('href', `${SITE}/de/`);
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
   await expect(page.getByRole('link', { name: 'Switch to German' })).toHaveAttribute('href', '/de/');
+  await expect(page.locator('#work-title')).toHaveText('Selected work');
+  await expect(page.locator('.hero__status')).toContainText('open to working student roles');
+});
+
+test('German home localizes every section and keeps project links in German', async ({ page }) => {
+  await page.goto('/de/');
+  await expect(page.locator('#work-title')).toHaveText('Ausgewählte Projekte');
+  await expect(page.locator('#more-title')).toHaveText('Weitere Projekte');
+  await expect(page.locator('#experience-title')).toHaveText('Erfahrung');
+  await expect(page.locator('#skills-title')).toContainText('Skills');
+  await expect(page.locator('#skills-title')).toContainText('→ Projekte');
+  await expect(page.locator('#quotes-title')).toHaveText('Was andere sagen');
+  await expect(page.locator('#contact-title')).toHaveText('Kontakt');
+
+  await expect(page.locator('.hero__status')).toContainText('offen für Werkstudentenstellen');
+  await expect(page.getByRole('link', { name: 'Projekte ansehen' })).toHaveAttribute('href', '#work');
+  await expect(page.locator('.entry__role').filter({ hasText: 'Werkstudent Data Science' }).first()).toBeVisible();
+  await expect(page.locator('blockquote').first()).toContainText('Herr Skender verfügt');
+  await expect(page.locator('.spoken')).toContainText('Deutsch');
+  await expect(page.locator('.spoken')).toContainText('Muttersprache');
+  await expect(page.getByRole('link', { name: 'CV (PDF, Englisch)' })).toHaveAttribute(
+    'href',
+    '/cv-edmond-skender.pdf',
+  );
+
+  const cardLinks = page.locator('a.card');
+  await expect(cardLinks).toHaveCount(8);
+  for (const href of await cardLinks.evaluateAll((links) => links.map((link) => link.getAttribute('href')))) {
+    expect(href).toMatch(/^\/de\/work\//);
+  }
+  const skillProjectLinks = page.locator('.pipe__node--work[href*="/work/"]');
+  expect(await skillProjectLinks.count()).toBeGreaterThan(0);
+  for (const href of await skillProjectLinks.evaluateAll((links) => links.map((link) => link.getAttribute('href')))) {
+    expect(href).toMatch(/^\/de\/work\//);
+  }
 });
 
 test.describe('language switching without JavaScript', () => {

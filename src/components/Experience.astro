@@ -1,25 +1,40 @@
 ---
 import { experience } from '../data/experience';
+import { localizedPeriod, type Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const entries = experience.map((item) => ({
+  ...item,
+  role: locale === 'de' ? item.de.role : item.role,
+  org: locale === 'de' ? item.de.org : item.org,
+  text: locale === 'de' ? item.de.text : item.text,
+  period: localizedPeriod(item.period, locale),
+}));
 ---
 
 <section id="experience" class="section container" aria-labelledby="experience-title">
   <div class="section__head">
-    <h2 id="experience-title">Experience</h2>
+    <h2 id="experience-title">{messages.experience.title}</h2>
     <p class="legend" aria-hidden="true">
-      <span class="legend__item"><span class="legend__dot legend__dot--work"></span>work</span>
-      <span class="legend__item"><span class="legend__dot"></span>education</span>
+      <span class="legend__item"><span class="legend__dot legend__dot--work"></span>{messages.experience.work}</span>
+      <span class="legend__item"><span class="legend__dot"></span>{messages.experience.education}</span>
     </p>
   </div>
   <ol class="timeline" role="list">
     {
-      experience.map((e) => (
+      entries.map((e) => (
         <li class={`entry entry--${e.kind}`}>
           <p class="entry__period mono">{e.period}</p>
           <div class="entry__body">
             <h3 class="entry__role">{e.role}</h3>
             <p class="entry__org">
               {e.org}
-              <span class="visually-hidden">({e.kind})</span>
+              <span class="visually-hidden">({e.kind === 'work' ? messages.experience.work : messages.experience.education})</span>
             </p>
             <p class="entry__text">{e.text}</p>
           </div>

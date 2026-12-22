@@ -1,16 +1,25 @@
 ---
 import { quotes } from '../data/quotes';
+import type { Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const localizedQuotes = quotes.map((quote) => (locale === 'de' ? quote.de : quote));
 ---
 
 {
   quotes.length > 0 && (
     <section class="section container" aria-labelledby="quotes-title">
       <div class="section__head">
-        <h2 id="quotes-title">What others say</h2>
-        <p class="quotes__note">Translated from German employer references</p>
+        <h2 id="quotes-title">{messages.quotes.title}</h2>
+        <p class="quotes__note">{messages.quotes.note}</p>
       </div>
       <div class="quotes">
-        {quotes.map((q) => (
+        {localizedQuotes.map((q) => (
           <figure class="quote">
             <blockquote>
               <p>{q.text}</p>

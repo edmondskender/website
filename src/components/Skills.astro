@@ -1,6 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
 import { visibleProjects } from '../lib/projects';
+import { getLocalizedProjects } from '../lib/localized-projects';
 import {
   buildPipeline,
   BRACKET_X,
@@ -11,34 +11,62 @@ import {
   VIEW_W,
   type Target,
 } from '../lib/pipeline';
-import { toolSections, extraTargets, projectLabels, spokenLanguages } from '../data/skills';
+import { toolSections, extraTargets, projectLabels, projectLabelsDe, spokenLanguages } from '../data/skills';
+import { localizedPath, type Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const home = localizedPath(locale, '/');
 
 // Drafts are not visible, so their tools are drawn dashed until they are published.
-const projects = visibleProjects(await getCollection('projects'));
+const projects = visibleProjects(await getLocalizedProjects(locale));
+const labelsForProjects = locale === 'de' ? projectLabelsDe : projectLabels;
+const localizedToolSections = toolSections.map((section) => ({
+  ...section,
+  name: locale === 'de' ? section.de : section.name,
+  groups: section.groups.map((group) => ({
+    ...group,
+    name: group.name ? (locale === 'de' ? group.de : group.name) : group.name,
+  })),
+}));
 const targets: Target[] = [
   ...projects.map((p) => ({
     id: p.id,
-    label: projectLabels[p.id] ?? p.data.title,
+    label: labelsForProjects[p.id] ?? p.data.title,
     title: p.data.title,
     period: p.data.period,
     // Only featured projects have a page of their own (see pages/work/[slug].astro).
-    href: p.data.featured ? `/work/${p.id}/` : '/#more',
+    href: p.data.featured ? localizedPath(locale, `/work/${p.id}/`) : `${home}#more`,
   })),
-  ...extraTargets,
+  ...extraTargets.map((target) => ({
+    ...target,
+    label: locale === 'de' ? target.de.label : target.label,
+    title: locale === 'de' ? target.de.title : target.title,
+    href: `${home}#experience`,
+  })),
 ];
-const { nodes, edges, sections, groups, height, labels } = buildPipeline({ sections: toolSections, targets });
+const graph = buildPipeline({ sections: localizedToolSections, targets });
+const { nodes, edges, sections, groups, height } = graph;
+const labels = graph.labels.map((label, index) => ({
+  ...label,
+  text: index === 0 ? messages.skills.toolsLabel : messages.skills.workLabel,
+}));
 const summary = nodes
   .filter((n) => n.col === 1)
   .map((n) => {
     const to = edges.filter((e) => e.from === n.id).map((e) => nodes.find((m) => m.id === e.to)!.label);
-    return to.length ? `${n.id}: ${to.join(', ')}` : `${n.id}: no public project yet`;
+    return to.length ? `${n.id}: ${to.join(', ')}` : `${n.id}: ${messages.skills.noPublicProjectYet}`;
   });
 ---
 
 <section class="section container" aria-labelledby="skills-title">
   <div class="section__head">
-    <h2 id="skills-title">Skills <span class="skills__sub">→ work</span></h2>
-    <p class="skills__lede">Libraries and tools by language, and the work they ended up in.</p>
+    <h2 id="skills-title">{messages.skills.title} <span class="skills__sub">{messages.skills.workSuffix}</span></h2>
+    <p class="skills__lede">{messages.skills.lede}</p>
   </div>
   <div class="pipe-scroll">
     <svg
@@ -118,7 +146,7 @@ const summary = nodes
               data-col={n.col}
               tabindex="0"
               role="button"
-              aria-label={n.idle ? `${n.label}, no public project yet` : n.label}
+              aria-label={n.idle ? `${n.label}, ${messages.skills.noPublicProjectYet}` : n.label}
             >
               {box}
             </g>
@@ -128,17 +156,17 @@ const summary = nodes
     </svg>
   </div>
   <p class="skills__caption" data-pipe-caption aria-live="polite">
-    <span class="mono">Hover or tab through a node to follow its path.</span>
+    <span class="mono">{messages.skills.caption}</span>
   </p>
   <ul id="skills-summary" class="visually-hidden">
     {summary.map((s) => <li>{s}</li>)}
   </ul>
   <dl class="spoken">
-    <dt class="mono">Languages</dt>
+    <dt class="mono">{messages.skills.languages}</dt>
     {
       spokenLanguages.map((l) => (
         <dd>
-          {l.name} <span class="mono">{l.level}</span>
+          {locale === 'de' ? l.de : <>{l.name} <span class="mono">{l.level}</span></>}
         </dd>
       ))
     }
