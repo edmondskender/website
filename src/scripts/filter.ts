@@ -1,7 +1,9 @@
 import { FILTER_EVENT, FILTER_REQUEST } from '../lib/events';
-import { matchesFilter } from '../lib/projects';
+import { matchesFilter, type ProjectFilter } from '../lib/projects';
+import { getMessages } from '../i18n/messages';
 import { goToSection } from './anchors';
 
+const messages = getMessages(document.documentElement.lang === 'de' ? 'de' : 'en');
 const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
 const cards = [...document.querySelectorAll<HTMLElement>('li[data-filter]')];
 const status = document.querySelector<HTMLElement>('[data-filter-status]');
@@ -21,8 +23,8 @@ if (bar && cards.length) {
       if (match) shown += 1;
     }
     if (status) {
-      status.textContent =
-        active === 'all' ? `Showing all ${cards.length} projects` : `Showing ${shown} of ${cards.length} projects: ${active}`;
+      const label = active === 'all' ? undefined : (messages.filters[active as ProjectFilter] ?? active);
+      status.textContent = messages.filterStatus(shown, cards.length, label);
     }
     document.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { filter: active } }));
   };

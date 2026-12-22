@@ -5,6 +5,9 @@
  * another and a pulse runs once along the edges. The SVG itself is complete without this script.
  */
 
+import { getMessages } from '../i18n/messages';
+
+const messages = getMessages(document.documentElement.lang === 'de' ? 'de' : 'en');
 const svg = document.querySelector<SVGSVGElement>('[data-pipe]');
 const caption = document.querySelector<HTMLElement>('[data-pipe-caption]');
 
@@ -59,7 +62,7 @@ if (svg && caption) {
       title.textContent = node.dataset.title ?? nameOf(id);
       parts.push(span('mono', node.dataset.period ?? ''), title, span('arrow', '←'), ...skills.map((s) => span('chip', s)));
     } else if (!work.length) {
-      parts.push(span('chip', id), span('mono', 'no public project yet'));
+      parts.push(span('chip', id), span('mono', messages.skills.noPublicProjectYet));
     } else {
       parts.push(span('chip', id), span('arrow', '→'), document.createTextNode(work.map(nameOf).join(' · ')));
     }

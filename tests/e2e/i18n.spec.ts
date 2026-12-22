@@ -72,6 +72,39 @@ test('German home localizes every section and keeps project links in German', as
   }
 });
 
+test('German filters keep stable IDs and localize live status and skills captions', async ({ page }) => {
+  await page.goto('/de/');
+  const timeSeries = page.getByRole('button', { name: 'Zeitreihen', exact: true });
+  await timeSeries.click();
+  await expect(timeSeries).toHaveAttribute('data-filter-value', 'time series');
+  await expect(page.locator('li[data-filter]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-filter-status]')).toHaveText('1 von 8 Projekten: Zeitreihen');
+  await page.getByRole('button', { name: 'alle', exact: true }).click();
+  await expect(page.locator('li[data-filter]:visible')).toHaveCount(8);
+
+  const topics = await page.locator('canvas[data-cloud]').evaluate((canvas) =>
+    JSON.parse((canvas as HTMLCanvasElement).dataset.topics ?? '[]'),
+  );
+  expect(topics.find((topic: { topic: string }) => topic.topic === 'time series')).toMatchObject({
+    topic: 'time series',
+    label: 'Zeitreihen',
+  });
+
+  await page.locator('[data-node="PostgreSQL"]').focus();
+  await expect(page.locator('[data-pipe-caption]')).toContainText('noch kein öffentliches Projekt');
+});
+
+test('English filters and skills captions keep their original behavior', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'time series', exact: true }).click();
+  await expect(page.locator('li[data-filter]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-filter-status]')).toHaveText('Showing 1 of 8 projects: time series');
+  await page.getByRole('button', { name: 'all', exact: true }).click();
+  await expect(page.locator('li[data-filter]:visible')).toHaveCount(8);
+  await page.locator('[data-node="PostgreSQL"]').focus();
+  await expect(page.locator('[data-pipe-caption]')).toContainText('no public project yet');
+});
+
 test('German project pages work as deep links and switch to the same English project', async ({ page }) => {
   const path = '/de/work/bmw-anomaly-detection/';
   const response = await page.goto(path);

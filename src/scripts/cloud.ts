@@ -22,9 +22,11 @@ import {
   settleWeight,
   startPositions,
 } from '../lib/cloud';
+import { getMessages } from '../i18n/messages';
 
 interface Topic {
   topic: string;
+  label: string;
   count: number;
 }
 
@@ -33,6 +35,7 @@ const ctx = canvas?.getContext('2d');
 
 if (canvas && ctx) {
   const topics: Topic[] = JSON.parse(canvas.dataset.topics ?? '[]');
+  const messages = getMessages(document.documentElement.lang === 'de' ? 'de' : 'en');
   const names = topics.map((t) => t.topic);
   const k = topics.length;
   const targets = generateClusters(CLOUD.seed, k, CLOUD.perCluster);
@@ -255,7 +258,7 @@ if (canvas && ctx) {
       const restingLabels = projectedCentres(targets, k, view).map((c) => labelPosition(c));
       for (let c = 0; c < k; c++) {
         if (emphasis[c] > 0.05) continue; // the highlight label below replaces it
-        ctx.fillText(topics[c].topic, toX(restingLabels[c].x), toY(restingLabels[c].y));
+        ctx.fillText(topics[c].label, toX(restingLabels[c].x), toY(restingLabels[c].y));
       }
     }
 
@@ -270,7 +273,7 @@ if (canvas && ctx) {
       const cx = toX(live[c].x);
       const cy = toY(live[c].y);
       const r = radiusPx(c);
-      const label = `${topics[c].topic} · ${topics[c].count} project${topics[c].count === 1 ? '' : 's'}`;
+      const label = `${topics[c].label} · ${messages.projectCount(topics[c].count)}`;
       const w = ctx.measureText(label).width;
       const gap = 18;
       const above = cy - r - gap >= 10;
