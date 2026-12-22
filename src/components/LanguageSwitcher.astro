@@ -1,0 +1,63 @@
+---
+import { languageSwitchPath, otherLocale, type Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+}
+
+const { locale, pathname } = Astro.props;
+const messages = getMessages(locale);
+const target = otherLocale(locale);
+const targetPath = languageSwitchPath(pathname, target);
+---
+
+<div class="language-switcher mono" role="group" aria-label={messages.nav.languageAria}>
+  {
+    locale === 'en' ? (
+      <span class="language-switcher__current" aria-current="page">EN</span>
+    ) : (
+      <a href={targetPath} hreflang="en" lang="en" aria-label={messages.nav.switchTo('en')}>EN</a>
+    )
+  }
+  <span class="language-switcher__separator" aria-hidden="true">/</span>
+  {
+    locale === 'de' ? (
+      <span class="language-switcher__current" aria-current="page">DE</span>
+    ) : (
+      <a href={targetPath} hreflang="de" lang="de" aria-label={messages.nav.switchTo('de')}>DE</a>
+    )
+  }
+</div>
+
+<style>
+  .language-switcher {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex: none;
+    font-size: 0.76rem;
+  }
+  .language-switcher a,
+  .language-switcher__current {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2rem;
+    min-height: 2.75rem;
+    padding-inline: 0.2rem;
+  }
+  .language-switcher a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .language-switcher a:hover {
+    color: var(--text);
+  }
+  .language-switcher__current {
+    color: var(--accent);
+  }
+  .language-switcher__separator {
+    color: var(--border);
+  }
+</style>

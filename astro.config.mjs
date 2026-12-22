@@ -4,5 +4,17 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://edmondskender.de',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      i18n: {
+        defaultLocale: 'en',
+        locales: { en: 'en-US', de: 'de-DE' },
+      },
+    }),
+  ],
+  i18n: {
+    locales: ['en', 'de'],
+    defaultLocale: 'en',
+    routing: { prefixDefaultLocale: false },
+  },
 });

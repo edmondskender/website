@@ -2,6 +2,7 @@ import type { ProjectFilter } from '../lib/projects';
 import type { Locale } from './locales';
 
 export interface Messages {
+  skipLink: string;
   meta: {
     homeDescription: (name: string, role: string) => string;
     ogImageAlt: string;
@@ -68,6 +69,7 @@ export interface Messages {
 }
 
 const en: Messages = {
+  skipLink: 'Skip to content',
   meta: {
     homeDescription: (name, role) =>
       `${name}, ${role} in Regensburg. Selected machine learning projects in time series, computer vision and NLP.`,
@@ -128,6 +130,7 @@ const en: Messages = {
 };
 
 const de: Messages = {
+  skipLink: 'Zum Inhalt springen',
   meta: {
     homeDescription: (name, role) =>
       `${name}, ${role} in Regensburg. Ausgewählte Machine-Learning-Projekte in Zeitreihenanalyse, Computer Vision und NLP.`,

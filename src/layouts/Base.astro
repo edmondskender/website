@@ -1,21 +1,29 @@
 ---
 import '../styles/global.css';
+import { languageSwitchPath, type Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
 
 interface Props {
   title: string;
   description: string;
   ogImage?: string;
+  locale?: Locale;
+  /** Emit links to the English and German counterparts of this page. */
+  localized?: boolean;
   /** Pages that should not be indexed (404) get no canonical URL and a noindex robots tag. */
   noindex?: boolean;
 }
 
-const { title, description, ogImage = '/og.png', noindex = false } = Astro.props;
+const { title, description, ogImage = '/og.png', locale = 'en', localized = false, noindex = false } = Astro.props;
+const messages = getMessages(locale);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const englishUrl = new URL(languageSwitchPath(Astro.url.pathname, 'en'), Astro.site).href;
+const germanUrl = new URL(languageSwitchPath(Astro.url.pathname, 'de'), Astro.site).href;
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <!-- Marks JS before first paint, so the hero can skip its static cloud
@@ -43,22 +51,32 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {
+      localized && !noindex && (
+        <>
+          <link rel="alternate" hreflang="en" href={englishUrl} />
+          <link rel="alternate" hreflang="de" href={germanUrl} />
+          <link rel="alternate" hreflang="x-default" href={englishUrl} />
+        </>
+      )
+    }
     <meta name="theme-color" content="#0a0b0d" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Edmond Skender" />
+    <meta property="og:locale" content={messages.meta.ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Edmond Skender — Data Scientist & ML Engineer" />
+    <meta property="og:image:alt" content={messages.meta.ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{messages.skipLink}</a>
     <slot />
     <script>
       import '../scripts/anchors';

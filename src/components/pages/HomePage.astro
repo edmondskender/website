@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../Nav.astro';
+import Hero from '../Hero.astro';
+import SelectedWork from '../SelectedWork.astro';
+import MoreProjects from '../MoreProjects.astro';
+import Experience from '../Experience.astro';
+import Skills from '../Skills.astro';
+import Quotes from '../Quotes.astro';
+import Contact from '../Contact.astro';
+import Footer from '../Footer.astro';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n/locales';
+import { getMessages } from '../../i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+---
+
+<Base
+  title={`${site.name} — ${site.role}`}
+  description={messages.meta.homeDescription(site.name, site.role)}
+  locale={locale}
+  localized
+>
+  <Nav locale={locale} switchPathname={Astro.url.pathname} />
+  <main id="main">
+    <Hero />
+    <SelectedWork />
+    <MoreProjects />
+    <Experience />
+    <Skills />
+    <Quotes />
+    <Contact />
+  </main>
+  <Footer />
+  <script>
+    import '../../scripts/reveal';
+  </script>
+</Base>
