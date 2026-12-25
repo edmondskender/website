@@ -88,4 +88,13 @@ describe('UI messages', () => {
     expect(en.tooLong(1)).toBe('1 character too many');
     expect(de.tooLong(3)).toBe('3 Zeichen zu viel');
   });
+
+  it('addresses German visitors with "Sie", like the chat', () => {
+    const strings = (value: unknown): string[] =>
+      typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+    const all = strings(getMessages('de'));
+    expect(all.length).toBeGreaterThan(50);
+    expect(all.filter((text) => /\b(du|dich|dir|deine?[nmrs]?|fahre|nutze)\b/i.test(text))).toEqual([]);
+    expect(getMessages('de').contact.lead).toBe('Am besten erreichen Sie mich per E-Mail.');
+  });
 });
