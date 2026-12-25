@@ -65,6 +65,10 @@ export interface Messages {
     text: string;
     back: string;
   };
+  privacy: {
+    title: string;
+    description: string;
+  };
   filters: Record<ProjectFilter | 'all', string>;
   chat: {
     title: string;
@@ -149,6 +153,10 @@ const en: Messages = {
     description: 'This page does not exist.',
     text: 'The page you are looking for does not exist or has moved.',
     back: 'Back to the home page',
+  },
+  privacy: {
+    title: 'Privacy',
+    description: 'Which data this website processes, why, and which rights you have.',
   },
   filters: {
     all: 'all',
@@ -247,6 +255,10 @@ const de: Messages = {
     description: 'Diese Seite existiert nicht.',
     text: 'Die gesuchte Seite existiert nicht oder wurde verschoben.',
     back: 'Zurück zur Startseite',
+  },
+  privacy: {
+    title: 'Datenschutz',
+    description: 'Welche Daten diese Website verarbeitet, wozu und welche Rechte Sie haben.',
   },
   filters: {
     all: 'alle',

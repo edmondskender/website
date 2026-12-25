@@ -13,6 +13,15 @@
   to = "/de/404/index.html"
   status = 404
 
+# No other site may show these pages in a frame, and links to other sites pass on
+# only the domain, not the page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
 # Files in /_astro/ get a new name whenever their content changes, so the
 # browser may keep them for a year without asking again. Without this a reload
 # revalidates every script, stylesheet and font (12 round trips on the home page).

@@ -1,0 +1,89 @@
+---
+import { site } from '../../data/site';
+
+interface Props {
+  /** Whether this build contains the chat. The page only describes what is really there. */
+  chat: boolean;
+}
+
+const { chat } = Astro.props;
+---
+
+<p>
+  Diese Website setzt keine Cookies, wertet keine Besuche aus und lädt keine Schriften oder Skripte von fremden Servern.
+  {chat && 'Der Chat verbindet sich erst mit seinem Server, wenn Sie ihn öffnen.'}
+</p>
+
+<h2>Verantwortlich</h2>
+<p>{site.name}, E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+<h2>Aufruf der Website</h2>
+<p>
+  Die Website liegt bei Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA. Rufen Sie eine Seite auf, verarbeitet
+  Netlify Ihre IP-Adresse, den Zeitpunkt, die aufgerufene Adresse und Angaben Ihres Browsers. Ohne diese Daten lässt sich die
+  Seite nicht ausliefern und nicht vor Angriffen schützen. Darin liegt mein berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).
+</p>
+<p>
+  Netlify bewahrt Zugriffsprotokolle 30 Tage auf und danach bis zu 13 Monate in einem Archiv. Das steht im
+  <a href="https://www.netlify.com/pdf/netlify-dpa.pdf" rel="noopener">Vertrag zur Auftragsverarbeitung</a>. Für die Übermittlung
+  in die USA ist Netlify nach dem EU-US Data Privacy Framework zertifiziert.
+</p>
+<p>
+  Führt ein Link zu einem Abschnitt einer anderen Seite, merkt sich Ihr Browser diesen Abschnitt, bis die Seite geladen ist.
+  Diese Angabe verlässt Ihr Gerät nicht.
+</p>
+
+{
+  chat && (
+    <>
+      <h2>Chat</h2>
+      <p>
+        Öffnen Sie den Chat, verbindet sich Ihr Browser mit einem Server in Belgien. Betreiber ist Google Cloud EMEA Limited,
+        70 Sir John Rogerson’s Quay, Dublin 2, Irland. Dabei wird Ihre IP-Adresse übertragen.
+      </p>
+      <p>
+        Stellen Sie eine Frage, merkt sich der Server Ihre IP-Adresse im Arbeitsspeicher, um die Zahl der Fragen zu begrenzen.
+        Nach zehn Minuten braucht er sie nicht mehr. Er löscht sie dann mit der nächsten Frage, die jemand stellt, spätestens
+        wenn er sich abschaltet. Protokolle mit IP-Adressen führt der Server nicht.
+      </p>
+      <p>
+        Die Antwort schreibt ein KI-Modell bei Ollama Inc., USA. Dorthin schickt der Server Ihre Frage und höchstens die drei
+        letzten Fragen und Antworten, aber nicht Ihre IP-Adresse. Ollama verarbeitet sie mit Partnerfirmen vor allem in den USA,
+        bei hoher Auslastung auch in Europa. Nach <a href="https://ollama.com/privacy" rel="noopener">eigenen Angaben</a>{' '}
+        speichert Ollama die Inhalte nicht länger als für die Antwort nötig und trainiert keine Modelle damit. Ein Nachweis wie
+        das EU-US Data Privacy Framework liegt mir für Ollama nicht vor. Geben Sie deshalb bitte nichts Persönliches oder
+        Vertrauliches ein.
+      </p>
+      <p>
+        Ich speichere keine Gespräche. Der Verlauf steht nur in Ihrem Browserfenster und verschwindet, sobald Sie die Seite
+        wechseln oder neu laden. Mein berechtigtes Interesse ist, Fragen zu meinem Profil schnell zu beantworten und den Chat vor
+        Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Sie können mir stattdessen immer auch eine E-Mail schreiben.
+      </p>
+    </>
+  )
+}
+
+<h2>E-Mail</h2>
+<p>
+  Schreiben Sie mir, verarbeite ich Ihre Adresse und Ihre Nachricht, um Ihnen zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO).
+  Mein Postfach liegt bei Google (Gmail). Ich bewahre Nachrichten auf, solange ich sie für unseren Austausch brauche.
+</p>
+
+<h2>Ihre Rechte</h2>
+<p>
+  Sie können Auskunft über Ihre Daten verlangen und sie berichtigen, löschen, einschränken oder übertragen lassen. Eine E-Mail
+  genügt.
+</p>
+<p>
+  <strong>
+    Widerspruch: Verarbeite ich Daten aufgrund eines berechtigten Interesses, können Sie dem jederzeit aus Gründen widersprechen,
+    die sich aus Ihrer besonderen Situation ergeben (Art. 21 DSGVO).
+  </strong>
+</p>
+<p>
+  Beschweren können Sie sich bei einer Datenschutzbehörde, zum Beispiel beim
+  <a href="https://www.lda.bayern.de/" rel="noopener">Bayerischen Landesamt für Datenschutzaufsicht (BayLDA)</a>, Promenade 18,
+  91522 Ansbach.
+</p>
+
+<p class="privacy__date">Stand: 26. Dezember 2026</p>

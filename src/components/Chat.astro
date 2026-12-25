@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { api, locale } = Astro.props;
-const text = getMessages(locale).chat;
+const { chat: text, privacy } = getMessages(locale);
 
 const linkNames: LinkNames = { [`${localizedPath(locale, '/')}#work`]: text.overview };
 for (const { id, data } of featuredProjects(await getLocalizedProjects(locale))) {
@@ -50,7 +50,9 @@ for (const { id, data } of featuredProjects(await getLocalizedProjects(locale)))
       </button>
     </div>
     <p class="chat__small" id="chat-count" hidden></p>
-    <p class="chat__small" id="chat-privacy">{text.privacy}</p>
+    <p class="chat__small" id="chat-privacy">
+      {text.privacy} <a href={localizedPath(locale, '/privacy/')} target="_blank" rel="noopener">{privacy.title}</a>
+    </p>
   </form>
   <div class="visually-hidden" id="chat-status" role="status"></div>
 </dialog>

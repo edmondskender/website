@@ -30,6 +30,15 @@ describe('netlify.toml', () => {
     expect(block).toMatch(/immutable/);
     expect(block).toMatch(/max-age=31536000/);
   });
+
+  it('protects every page with security headers', () => {
+    const toml = readFileSync('netlify.toml', 'utf8');
+    const block = toml.match(/for\s*=\s*"\/\*"\s*\[headers\.values\]([\s\S]*?)(?:\n\s*\n|\n\[|$)/)?.[1];
+    expect(block, 'a [[headers]] rule for /*').toBeDefined();
+    expect(block).toContain(`Content-Security-Policy = "frame-ancestors 'none'"`);
+    expect(block).toContain('X-Content-Type-Options = "nosniff"');
+    expect(block).toContain('Referrer-Policy = "strict-origin-when-cross-origin"');
+  });
 });
 
 describe('repository', () => {

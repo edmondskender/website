@@ -1,11 +1,20 @@
 ---
 import { site } from '../data/site';
+import { localizedPath, type Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
   <div class="container footer__inner">
     <p>© <span data-current-year>{year}</span> {site.name}</p>
+    <a href={localizedPath(locale, '/privacy/')}>{getMessages(locale).privacy.title}</a>
     <!-- The page is static; this keeps the year current without a rebuild. -->
     <script is:inline>
       document.querySelectorAll('[data-current-year]').forEach((el) => {

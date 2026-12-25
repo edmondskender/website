@@ -22,7 +22,7 @@ const messages = getMessages(locale);
     <p class="notfound__text">{messages.notFound.text}</p>
     <a class="btn" href={localizedPath(locale, '/')}>{messages.notFound.back}</a>
   </main>
-  <Footer />
+  <Footer locale={locale} />
 </Base>
 
 <style>

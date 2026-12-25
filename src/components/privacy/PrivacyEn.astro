@@ -1,0 +1,88 @@
+---
+import { site } from '../../data/site';
+
+interface Props {
+  /** Whether this build contains the chat. The page only describes what is really there. */
+  chat: boolean;
+}
+
+const { chat } = Astro.props;
+---
+
+<p>
+  This website sets no cookies, does not analyse visits and loads no fonts or scripts from other servers.
+  {chat && 'The chat connects to its server only when you open it.'}
+</p>
+
+<h2>Controller</h2>
+<p>{site.name}, e-mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+<h2>Visiting the website</h2>
+<p>
+  The website is hosted by Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA. When you open a page, Netlify processes
+  your IP address, the time, the address of the page and details about your browser. Without this data the page cannot be
+  delivered or protected against attacks. This is my legitimate interest (Art. 6(1)(f) GDPR).
+</p>
+<p>
+  Netlify keeps access logs for 30 days and then in an archive for up to 13 months, as stated in its
+  <a href="https://www.netlify.com/pdf/netlify-dpa.pdf" rel="noopener">data processing agreement</a>. For transfers to the USA,
+  Netlify is certified under the EU-U.S. Data Privacy Framework.
+</p>
+<p>
+  If a link leads to a section of another page, your browser remembers that section until the page has loaded. This never leaves
+  your device.
+</p>
+
+{
+  chat && (
+    <>
+      <h2>Chat</h2>
+      <p>
+        When you open the chat, your browser connects to a server in Belgium. It is operated by Google Cloud EMEA Limited, 70 Sir
+        John Rogerson’s Quay, Dublin 2, Ireland. Your IP address is transmitted in the process.
+      </p>
+      <p>
+        When you ask a question, the server keeps your IP address in memory to limit the number of questions. After ten minutes
+        it no longer needs it. It then deletes the address with the next question anyone asks, at the latest when it shuts down.
+        The server keeps no logs with IP addresses.
+      </p>
+      <p>
+        The answer is written by an AI model at Ollama Inc., USA. The server sends your question and at most the last three
+        questions and answers there, but not your IP address. Ollama processes them with partner companies, mainly in the USA and
+        at times of high demand also in Europe. By <a href="https://ollama.com/privacy" rel="noopener">its own account</a>, Ollama
+        does not store the content longer than needed for the answer and does not train models with it. I have no proof of
+        safeguards such as the EU-U.S. Data Privacy Framework for Ollama. So please do not enter anything personal or
+        confidential.
+      </p>
+      <p>
+        I do not store conversations. They exist only in your browser window and disappear as soon as you change or reload the
+        page. My legitimate interest is to answer questions about my profile quickly and to protect the chat against abuse (Art.
+        6(1)(f) GDPR). You can always write me an e-mail instead.
+      </p>
+    </>
+  )
+}
+
+<h2>E-mail</h2>
+<p>
+  When you write to me, I process your address and your message in order to reply (Art. 6(1)(b) and (f) GDPR). My mailbox is
+  hosted by Google (Gmail). I keep messages for as long as I need them for our exchange.
+</p>
+
+<h2>Your rights</h2>
+<p>
+  You can request access to your data and have it corrected, deleted, restricted or transferred. An e-mail is enough.
+</p>
+<p>
+  <strong>
+    Right to object: where I process data based on a legitimate interest, you can object at any time on grounds relating to your
+    particular situation (Art. 21 GDPR).
+  </strong>
+</p>
+<p>
+  You can complain to a data protection authority, for example the
+  <a href="https://www.lda.bayern.de/" rel="noopener">Bavarian data protection authority (BayLDA)</a>, Promenade 18, 91522
+  Ansbach, Germany.
+</p>
+
+<p class="privacy__date">Last updated: 26 December 2026</p>
