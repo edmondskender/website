@@ -31,6 +31,12 @@ describe('netlify.toml', () => {
     expect(block).toMatch(/max-age=31536000/);
   });
 
+  it('names the chat API, so the published site has the chat', () => {
+    const toml = readFileSync('netlify.toml', 'utf8');
+    const environment = toml.match(/\[build\.environment\]([\s\S]*?)\n\[/)?.[1];
+    expect(environment).toMatch(/^\s*CHAT_API_URL = "https:\/\/[\w.-]+\.run\.app"$/m);
+  });
+
   it('protects every page with security headers', () => {
     const toml = readFileSync('netlify.toml', 'utf8');
     const block = toml.match(/for\s*=\s*"\/\*"\s*\[headers\.values\]([\s\S]*?)(?:\n\s*\n|\n\[|$)/)?.[1];

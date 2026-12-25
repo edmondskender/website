@@ -108,6 +108,7 @@ Unten rechts sitzt ein kleiner Bot, der Fragen zu Edmond beantwortet. Er ist die
 - Die Verbindung entsteht erst, wenn jemand den Chat öffnet. Er öffnet sich nie von selbst.
 - Der Server (Chat-API) liegt im eigenen Projekt `portfolio-chat`. Dort stehen auch Design und Entscheidungen.
 - Die Adresse kommt aus der Umgebungsvariable `CHAT_API_URL`. Fehlt sie, wird die Seite ohne Chat gebaut.
+- Die Datenschutzseite (`/privacy/`, `/de/privacy/`) beschreibt, welche Daten Website und Chat verarbeiten. Ihr Abschnitt zum Chat erscheint nur, wenn der Chat eingebaut ist.
 - Antworten erscheinen als Text, nie als HTML. Klickbar werden nur Adressen, die zu Edmond gehören (`src/lib/chat-links.ts`).
 
 ## Dem Entwickler überlassen

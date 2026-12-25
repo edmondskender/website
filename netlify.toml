@@ -5,6 +5,9 @@
 [build.environment]
   # Astro 7.5 needs Node >= 22.23.4; a bare major uses that line's latest release.
   NODE_VERSION = "24"
+  # The chat API (repository "portfolio-chat", Google Cloud Run). Without this line
+  # the site is built without the chat.
+  CHAT_API_URL = "https://portfolio-chat-730205246171.europe-west1.run.app"
 
 # Netlify shadowing applies this only to unresolved German paths. Existing
 # German pages and assets are still served normally.
