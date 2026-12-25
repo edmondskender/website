@@ -32,6 +32,19 @@ for (const { path, home, title, link, chat, switchTo, other } of PAGES) {
       await expect(page.locator('main a[href="mailto:skender.edmond@gmail.com"]').first()).toBeVisible();
     });
 
+    test('has a space between sentences and in front of every link', async ({ page }) => {
+      await page.goto(path); // Astro drops a line break in front of a tag or an expression
+      const glued = await page.locator('main p').evaluateAll((paragraphs) =>
+        paragraphs.flatMap((p) => [
+          ...(p.textContent!.match(/[a-zäöüß]{2}\.[A-ZÄÖÜ]\S*/g) ?? []),
+          ...[...p.querySelectorAll('a')]
+            .filter((a) => /[^\s(]$/.test(a.previousSibling?.textContent ?? ''))
+            .map((a) => a.textContent),
+        ]),
+      );
+      expect(glued).toEqual([]);
+    });
+
     test('opens from the chat in a new tab, so the conversation stays', async ({ page, context }) => {
       await page.goto(home);
       await page.locator('#chat-open').click();
