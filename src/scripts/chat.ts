@@ -192,7 +192,7 @@ function anchor({ text: content, href, label }: ChatLink) {
 }
 
 const withLinks = (content: string) =>
-  splitLinks(content, linkNames).map((part) => (typeof part === 'string' ? part : anchor(part)));
+  splitLinks(content, linkNames, locale).map((part) => (typeof part === 'string' ? part : anchor(part)));
 
 // ---------- Questions ----------
 

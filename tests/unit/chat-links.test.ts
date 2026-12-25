@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Locale } from '../../src/i18n/locales';
 import { completePart, splitLinks, type ChatLink } from '../../src/lib/chat-links';
 
 const names = {
@@ -10,7 +11,7 @@ const names = {
   '/de/#work': 'Projektübersicht',
   '/#work': 'project overview',
 };
-const split = (text: string) => splitLinks(text, names);
+const split = (text: string, locale: Locale = 'de') => splitLinks(text, names, locale);
 const links = (text: string) => split(text).filter((part): part is ChatLink => typeof part !== 'string');
 const shown = (text: string) => split(text).map((part) => (typeof part === 'string' ? part : `[${part.text}]`)).join('');
 
@@ -71,6 +72,59 @@ describe('splitLinks', () => {
     );
   });
 
+  it('does not repeat a title that was just introduced', () => {
+    const english = splitLinks(
+      'Dictation Cleanup (tidies up dictation): https://edmondskender.de/work/dictation-cleanup; Topic Modeling (https://edmondskender.de/work/witt-email-topic-modeling).',
+      names,
+      'en',
+    );
+    expect(english.filter((part) => typeof part !== 'string')).toEqual([
+      { text: 'project page', href: '/work/dictation-cleanup/', label: 'project page Dictation Cleanup' },
+      { text: 'project page', href: '/work/witt-email-topic-modeling/', label: 'project page Topic Modeling' },
+    ]);
+    expect(shown('Zur Diktat App: https://edmondskender.de/de/work/dictation-cleanup')).toBe('Zur Diktat App: [Projektseite]');
+    expect(shown('In der Übersicht: https://edmondskender.de/de/#work')).toBe('In der Übersicht: [Projektübersicht]');
+    expect(
+      shown('Projekte: https://edmondskender.de/de/work/dictation-cleanup, https://edmondskender.de/de/work/rock-paper-scissors.'),
+    ).toBe('Projekte: [Diktat-Bereinigung], [Schere, Stein, Papier].');
+  });
+
+  it('turns Markdown links into real ones', () => {
+    expect(
+      split(
+        'Etwa der Detektor ([Projektseite](https://edmondskender.de/de/work/rock-paper-scissors)) oder [seine Diktat App](https://edmondskender.de/de/work/dictation-cleanup).',
+      ),
+    ).toEqual([
+      'Etwa der Detektor (',
+      { text: 'Projektseite', href: '/de/work/rock-paper-scissors/', label: 'Projektseite Schere, Stein, Papier' },
+      ') oder ',
+      { text: 'seine Diktat App', href: '/de/work/dictation-cleanup/' },
+      '.',
+    ]);
+    expect(shown('[https://edmondskender.de/de/#work](https://edmondskender.de/de/#work)')).toBe('[Projektübersicht]');
+    expect(split('[E-Mail](mailto:skender.edmond@gmail.com)')[1]).toEqual({
+      text: 'E-Mail',
+      href: 'mailto:skender.edmond@gmail.com',
+    });
+  });
+
+  it.each(['[Edmond](https://fremd.de/x)', '[Edmond](javascript:alert(1))', '[Edmond](mailto:a@fremd.de)'])(
+    'leaves the Markdown link %s as plain text',
+    (markdown) => expect(split(markdown).join('')).toBe(markdown),
+  );
+
+  // The model often uses the German word from its instructions in English answers too.
+  it('says "project page" on English pages', () => {
+    const english = (text: string) => split(text, 'en');
+    expect(english('It tidies up dictation (Projektseite: https://edmondskender.de/work/dictation-cleanup).')[1]).toEqual({
+      text: 'project page',
+      href: '/work/dictation-cleanup/',
+      label: 'project page Dictation Cleanup',
+    });
+    expect(english('[Projektseite](https://edmondskender.de/work/dictation-cleanup)')[1]).toHaveProperty('text', 'project page');
+    expect(english('Projektseite: https://edmondskender.de/work/dictation-cleanup, and')[0]).toBe('project page: ');
+  });
+
   it('keeps the word when the address behind it is not allowed', () => {
     expect(shown('Projektseite: https://fremd.de/x')).toBe('Projektseite: https://fremd.de/x');
   });
@@ -90,12 +144,20 @@ describe('completePart', () => {
     ['on its project page: https://edmond', 'on its '],
     ['a project page for', 'a project page '],
     ['Wort', ''],
+    ['etwa [seine Diktat', 'etwa '],
+    ['etwa [seine Diktat App](https://edmond', 'etwa '],
+    ['etwa [seine Diktat App](https://edmondskender.de/) ', 'etwa [seine Diktat App](https://edmondskender.de/) '],
+    ['Details finden Sie hier: ', 'Details finden Sie '],
+    ['Er baute dies: einen Bot', 'Er baute dies: einen '],
+    ['Stufe [1] von', 'Stufe [1] '],
   ])('of %j is %j', (text, part) => {
     expect(completePart(text)).toBe(part);
   });
 
   // Real answers of the model
   it.each([
+    'Rock, Paper, Scissors (a webcam game): https://edmondskender.de/work/rock-paper-scissors; Dictation Cleanup (tidies dictation): https://edmondskender.de/work/dictation-cleanup. All projects: https://edmondskender.de/#work',
+    'Etwa Schere, Stein, Papier ([Projektseite](https://edmondskender.de/de/work/rock-paper-scissors)), die [Diktat App von ihm](https://edmondskender.de/de/work/dictation-cleanup) oder mehr.',
     'In seinem Eigenprojekt bereinigt er Diktate mit einem Sprachmodell (LoRA, QLoRA) – Details auf der Projektseite: https://edmondskender.de/de/work/dictation-cleanup.',
     '„Schere, Stein, Papier“ (Projektseite: https://edmondskender.de/de/work/rock-paper-scissors), die „Diktat-Bereinigung“ (Projektseite: https://edmondskender.de/de/work/dictation-cleanup). Übersicht unter https://edmondskender.de/de/#work.',
     'You can see it on its project page: https://edmondskender.de/work/dictation-cleanup',

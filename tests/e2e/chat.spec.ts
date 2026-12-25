@@ -77,10 +77,10 @@ const LANGUAGES = [
     locale: 'en',
     path: '/',
     answer:
-      'Yes, he does. See its project page: https://edmondskender.de/work/dictation-cleanup or the overview at https://edmondskender.de/#work.',
+      'Yes, he does. See its project page: https://edmondskender.de/work/dictation-cleanup or all of them at https://edmondskender.de/#work.',
     links: [
       ['project page', '/work/dictation-cleanup/', 'project page Dictation Cleanup – a Fine-tuned Local LLM'],
-      ['project overview', '/#work', null],
+      ['the project overview', '/#work', null],
     ],
   },
   {
@@ -381,10 +381,12 @@ test.describe('on a phone', () => {
     await expect(dialog(page)).toBeVisible();
     await expect(opener(page)).toHaveAttribute('aria-expanded', 'true');
   });
+});
 
-  for (const width of [320, 360]) {
-    test(`nothing scrolls sideways at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 640 });
+for (const width of [320, 360]) {
+  test.describe(`at ${width}px`, () => {
+    test.use({ ...PHONE, viewport: { width, height: 640 } });
+    test('nothing scrolls sideways', async ({ page }) => {
       await page.goto('/de/');
       await opener(page).tap();
       await suggestions(page).first().tap();
@@ -396,11 +398,13 @@ test.describe('on a phone', () => {
       expect(site).toBeLessThanOrEqual(0);
       expect(log).toBeLessThanOrEqual(0);
     });
-  }
+  });
+}
 
-  for (const [width, height] of [[390, 190], [390, 235], [568, 190], [320, 300], [844, 190]]) {
-    test(`everything needed is visible above the keyboard at ${width}×${height}`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
+for (const [width, height] of [[390, 190], [390, 235], [568, 190], [320, 300], [844, 190]]) {
+  test.describe(`above an open keyboard, ${width}×${height}`, () => {
+    test.use({ ...PHONE, viewport: { width, height } });
+    test('everything needed is visible', async ({ page }) => {
       await page.goto('/de/');
       await opener(page).tap();
       await input(page).fill('a\nb\nc\nd\ne');
@@ -414,5 +418,5 @@ test.describe('on a phone', () => {
       expect(privacyEnd).toBeLessThanOrEqual(height);
       expect(log).toBeGreaterThanOrEqual(24);
     });
-  }
-});
+  });
+}

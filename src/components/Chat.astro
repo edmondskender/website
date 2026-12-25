@@ -14,9 +14,8 @@ interface Props {
 
 const { api, locale } = Astro.props;
 const text = getMessages(locale).chat;
-const home = localizedPath(locale, '/');
 
-const linkNames: LinkNames = { [`${home}#work`]: text.overview, [`${home}#contact`]: text.contact };
+const linkNames: LinkNames = { [`${localizedPath(locale, '/')}#work`]: text.overview };
 for (const { id, data } of featuredProjects(await getLocalizedProjects(locale))) {
   linkNames[localizedPath(locale, `/work/${id}/`)] = data.title;
 }

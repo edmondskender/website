@@ -59,8 +59,14 @@ export const test = base.extend<{ chat: ChatApi }>({
     async ({ page }, use) => {
       const api: ChatApi = { replies: [], questions: [], requests: [] };
       const server = createServer(async (request, response) => {
-        api.requests.push(`${request.method} ${request.url}`);
         response.setHeader('Access-Control-Allow-Origin', 'http://localhost:4321');
+        if (request.method === 'OPTIONS') {
+          // The browser asks whether this site may send JSON. Chromium's never arrives here, Playwright answers it.
+          response.setHeader('Access-Control-Allow-Headers', 'content-type');
+          response.writeHead(204).end();
+          return;
+        }
+        api.requests.push(`${request.method} ${request.url}`);
         if (request.url === '/health') {
           response.end('{"status":"ok"}');
           return;

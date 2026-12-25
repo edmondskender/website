@@ -18,7 +18,7 @@ Die neue Seite ersetzt die alte Seite unter `edmondskender.netlify.app`. Die alt
 
 ## Nicht-Ziele
 
-- Kein Blog und kein CMS, keine Logins, kein Backend.
+- Kein Blog und kein CMS, keine Logins, kein Backend. Einzige Ausnahme ist der Chat, siehe „Chat“ unten.
 - Keine Kunden- oder Freelance-Ansprache.
 - Keine Mehrsprachigkeit. Die Seite ist nur auf Englisch.
 
@@ -100,6 +100,15 @@ Das Witt-Projekt wird so lange **nicht veröffentlicht**, bis der Inhalt da ist 
 - Interaktivität (Punktwolke, Filter) als kleine Vanilla-JS-Inseln.
 - SEO: Title und Description, Open-Graph-Bild, `sitemap.xml`.
 - Hosting auf Netlify. Die neue Seite ersetzt den Inhalt der bestehenden Seite `edmondskender.netlify.app`.
+
+## Chat (ergänzt am 25.12.2026)
+
+Unten rechts sitzt ein kleiner Bot, der Fragen zu Edmond beantwortet. Er ist die einzige Ausnahme von zwei Regeln dieser Seite: Er braucht einen Server, und der Browser fragt dafür eine fremde Adresse an.
+
+- Die Verbindung entsteht erst, wenn jemand den Chat öffnet. Er öffnet sich nie von selbst.
+- Der Server (Chat-API) liegt im eigenen Projekt `portfolio-chat`. Dort stehen auch Design und Entscheidungen.
+- Die Adresse kommt aus der Umgebungsvariable `CHAT_API_URL`. Fehlt sie, wird die Seite ohne Chat gebaut.
+- Antworten erscheinen als Text, nie als HTML. Klickbar werden nur Adressen, die zu Edmond gehören (`src/lib/chat-links.ts`).
 
 ## Dem Entwickler überlassen
 

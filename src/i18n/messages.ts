@@ -84,8 +84,8 @@ export interface Messages {
     starting: string;
     charactersLeft: (count: number) => string;
     tooLong: (count: number) => string;
+    /** Replaces the address of the project section, mostly after "at" or "see". */
     overview: string;
-    contact: string;
     aborted: string;
     unavailable: string;
     visitorLimit: (time: string) => string;
@@ -182,8 +182,7 @@ const en: Messages = {
     starting: 'The chat is just starting. This takes a few seconds.',
     charactersLeft: (count) => `${count} character${count === 1 ? '' : 's'} left`,
     tooLong: (count) => `${count} character${count === 1 ? '' : 's'} too many`,
-    overview: 'project overview',
-    contact: 'contact',
+    overview: 'the project overview',
     aborted: 'The connection was lost and the answer is incomplete.',
     unavailable: 'The chat is not available right now.',
     visitorLimit: (time) => `You have asked many questions in a short time. You can continue at ${time}.`,
@@ -282,7 +281,6 @@ const de: Messages = {
     charactersLeft: (count) => `Noch ${count} Zeichen`,
     tooLong: (count) => `${count} Zeichen zu viel`,
     overview: 'Projektübersicht',
-    contact: 'Kontakt',
     aborted: 'Die Verbindung ist abgebrochen, die Antwort ist unvollständig.',
     unavailable: 'Der Chat ist gerade nicht erreichbar.',
     visitorLimit: (time) => `Sie haben in kurzer Zeit viele Fragen gestellt. Ab ${time} Uhr geht es weiter.`,
