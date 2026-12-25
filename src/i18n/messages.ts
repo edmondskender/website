@@ -66,6 +66,36 @@ export interface Messages {
     back: string;
   };
   filters: Record<ProjectFilter | 'all', string>;
+  chat: {
+    title: string;
+    bubble: string;
+    close: string;
+    log: string;
+    placeholder: string;
+    send: string;
+    privacy: string;
+    intro: string;
+    suggestionsAria: string;
+    /** The first three are offered at the start, the rest one by one after each answer. */
+    suggestions: string[];
+    you: string;
+    searching: string;
+    reading: string;
+    starting: string;
+    charactersLeft: (count: number) => string;
+    tooLong: (count: number) => string;
+    overview: string;
+    contact: string;
+    aborted: string;
+    unavailable: string;
+    visitorLimit: (time: string) => string;
+    availableFrom: (time: string) => string;
+    dailyLimit: string;
+    availableTomorrow: string;
+    availableAgain: string;
+    writeInstead: string;
+    retry: string;
+  };
   projectCount: (count: number) => string;
   filterStatus: (shown: number, total: number, label?: string) => string;
 }
@@ -127,6 +157,42 @@ const en: Messages = {
     'time series': 'time series',
     'ml theory': 'ml theory',
     software: 'software',
+  },
+  chat: {
+    title: 'Questions about Edmond',
+    bubble: 'Questions about Edmond?',
+    close: 'Close',
+    log: 'Conversation',
+    placeholder: 'Your question',
+    send: 'Send',
+    privacy: 'Your question goes to an AI service. Please do not enter anything confidential.',
+    intro: "I am an AI and answer from Edmond's profile.",
+    suggestionsAria: 'Suggestions',
+    suggestions: [
+      'Does he have experience with NLP?',
+      'What did he do at BMW?',
+      'Is he looking for a working student position or full-time?',
+      'Which projects has he done?',
+      'Which languages does he speak?',
+      'What is his phone number?',
+    ],
+    you: 'You',
+    searching: 'Looking for the answer.',
+    reading: 'Reading the profile …',
+    starting: 'The chat is just starting. This takes a few seconds.',
+    charactersLeft: (count) => `${count} character${count === 1 ? '' : 's'} left`,
+    tooLong: (count) => `${count} character${count === 1 ? '' : 's'} too many`,
+    overview: 'project overview',
+    contact: 'contact',
+    aborted: 'The connection was lost and the answer is incomplete.',
+    unavailable: 'The chat is not available right now.',
+    visitorLimit: (time) => `You have asked many questions in a short time. You can continue at ${time}.`,
+    availableFrom: (time) => `Available again at ${time}`,
+    dailyLimit: 'All questions for today have been used up. The chat continues tomorrow.',
+    availableTomorrow: 'Available again tomorrow',
+    availableAgain: 'You can ask questions again now.',
+    writeInstead: 'You can also write to Edmond directly:',
+    retry: 'Try again',
   },
   projectCount: (count) => `${count} project${count === 1 ? '' : 's'}`,
   filterStatus: (shown, total, label) =>
@@ -190,6 +256,42 @@ const de: Messages = {
     'time series': 'Zeitreihen',
     'ml theory': 'ML-Theorie',
     software: 'Software',
+  },
+  chat: {
+    title: 'Fragen zu Edmond',
+    bubble: 'Fragen zu Edmond?',
+    close: 'Schließen',
+    log: 'Gesprächsverlauf',
+    placeholder: 'Ihre Frage',
+    send: 'Senden',
+    privacy: 'Ihre Frage geht an einen KI-Dienst. Bitte nichts Vertrauliches eingeben.',
+    intro: 'Ich bin eine KI und antworte aus Edmonds Profil.',
+    suggestionsAria: 'Vorschläge',
+    suggestions: [
+      'Hat er Erfahrung mit NLP?',
+      'Was hat er bei BMW gemacht?',
+      'Sucht er eine Werkstudentenstelle oder Vollzeit?',
+      'Welche Projekte hat er gemacht?',
+      'Welche Sprachen spricht er?',
+      'Wie lautet seine Telefonnummer?',
+    ],
+    you: 'Sie',
+    searching: 'Die Antwort wird gesucht.',
+    reading: 'Liest im Profil nach …',
+    starting: 'Der Chat startet gerade. Das dauert ein paar Sekunden.',
+    charactersLeft: (count) => `Noch ${count} Zeichen`,
+    tooLong: (count) => `${count} Zeichen zu viel`,
+    overview: 'Projektübersicht',
+    contact: 'Kontakt',
+    aborted: 'Die Verbindung ist abgebrochen, die Antwort ist unvollständig.',
+    unavailable: 'Der Chat ist gerade nicht erreichbar.',
+    visitorLimit: (time) => `Sie haben in kurzer Zeit viele Fragen gestellt. Ab ${time} Uhr geht es weiter.`,
+    availableFrom: (time) => `Ab ${time} Uhr wieder möglich`,
+    dailyLimit: 'Für heute sind alle Fragen aufgebraucht. Morgen geht es weiter.',
+    availableTomorrow: 'Morgen wieder möglich',
+    availableAgain: 'Sie können jetzt wieder Fragen stellen.',
+    writeInstead: 'Sie können Edmond auch direkt schreiben:',
+    retry: 'Nochmal versuchen',
   },
   projectCount: (count) => `${count} ${count === 1 ? 'Projekt' : 'Projekte'}`,
   filterStatus: (shown, total, label) =>

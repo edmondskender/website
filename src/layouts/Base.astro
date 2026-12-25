@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import { CHAT_API_URL } from 'astro:env/client';
+import Chat from '../components/Chat.astro';
 import { languageSwitchPath, type Locale } from '../i18n/locales';
 import { getMessages } from '../i18n/messages';
 
@@ -78,6 +80,7 @@ const ogImageUrl = new URL(ogImage, Astro.site).href;
   <body>
     <a class="skip-link" href="#main">{messages.skipLink}</a>
     <slot />
+    {CHAT_API_URL && <Chat api={CHAT_API_URL} locale={locale} />}
     <script>
       import '../scripts/anchors';
     </script>

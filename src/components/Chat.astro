@@ -1,0 +1,61 @@
+---
+import '../styles/chat.css';
+import ChatBot from './ChatBot.astro';
+import { localizedPath, type Locale } from '../i18n/locales';
+import { getMessages } from '../i18n/messages';
+import type { LinkNames } from '../lib/chat-links';
+import { getLocalizedProjects } from '../lib/localized-projects';
+import { featuredProjects } from '../lib/projects';
+
+interface Props {
+  api: string;
+  locale: Locale;
+}
+
+const { api, locale } = Astro.props;
+const text = getMessages(locale).chat;
+const home = localizedPath(locale, '/');
+
+const linkNames: LinkNames = { [`${home}#work`]: text.overview, [`${home}#contact`]: text.contact };
+for (const { id, data } of featuredProjects(await getLocalizedProjects(locale))) {
+  linkNames[localizedPath(locale, `/work/${id}/`)] = data.title;
+}
+---
+
+<!-- Hidden until src/scripts/chat.ts runs: without JavaScript there is no chat. -->
+<button class="chat-open" id="chat-open" type="button" aria-label={text.title} aria-expanded="false" aria-controls="chat" hidden>
+  <span class="chat-open__bubble">{text.bubble}</span>
+  <ChatBot />
+</button>
+<dialog class="chat" id="chat" aria-labelledby="chat-title" data-api={api.replace(/\/$/, '')} data-link-names={JSON.stringify(linkNames)}>
+  <div class="chat__head">
+    <ChatBot />
+    <h2 id="chat-title" tabindex="-1">{text.title}</h2>
+    <button class="chat__close" id="chat-close" type="button" aria-label={text.close}>
+      <svg class="chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </div>
+  <div class="chat__log" id="chat-log" role="region" aria-label={text.log} tabindex="0"></div>
+  <form class="chat__form" id="chat-form">
+    <div class="chat__field">
+      <textarea
+        id="chat-input"
+        rows="1"
+        placeholder={text.placeholder}
+        aria-label={text.placeholder}
+        aria-describedby="chat-count chat-privacy"
+        autocomplete="off"
+        enterkeyhint="send"></textarea>
+      <button class="chat__send" id="chat-send" aria-label={text.send} disabled>
+        <svg class="chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+      </button>
+    </div>
+    <p class="chat__small" id="chat-count" hidden></p>
+    <p class="chat__small" id="chat-privacy">{text.privacy}</p>
+  </form>
+  <div class="visually-hidden" id="chat-status" role="status"></div>
+</dialog>
+
+<script>
+  import '../scripts/chat';
+</script>

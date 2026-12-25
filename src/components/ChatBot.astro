@@ -1,0 +1,28 @@
+---
+/** The little bot. data-face says what it is doing, see src/scripts/chat-bot.ts. */
+const eyes = [
+  { side: 'left', x: 19 },
+  { side: 'right', x: 38 },
+];
+---
+
+<svg class="bot" data-face="idle" viewBox="0 0 64 64" aria-hidden="true">
+  <g class="bot__body">
+    <g class="bot__antenna">
+      <path class="bot__line" d="M32 15V8"></path>
+      <circle class="bot__tip" cx="32" cy="6" r="3.4"></circle>
+    </g>
+    <rect class="bot__head" x="8" y="15" width="48" height="38" rx="12"></rect>
+    <g class="bot__look">
+      {
+        eyes.map(({ side, x }) => (
+          <g class={`bot__${side}`}>
+            <rect class="bot__eye" x={x} y="27" width="7" height="13" rx="2.5" />
+            <path class="bot__line bot__smile" d={`M${x - 1.5} 36q5-8 10 0`} />
+            <path class="bot__line bot__cross" d={`M${x} 30l7 7m0-7l-7 7`} />
+          </g>
+        ))
+      }
+    </g>
+  </g>
+</svg>

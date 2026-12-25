@@ -13,7 +13,7 @@
     "astro": "astro",
     "test": "vitest run tests/unit",
     "test:dist": "npm run build && vitest run tests/dist",
-    "test:e2e": "npm run build && playwright test",
+    "test:e2e": "CHAT_API_URL=http://chat.invalid npm run build && playwright test",
     "test:cv": "vitest run tests/cv"
   },
   "dependencies": {

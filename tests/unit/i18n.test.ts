@@ -77,4 +77,15 @@ describe('UI messages', () => {
     expect(en.filterStatus(2, 8, 'NLP')).toBe('Showing 2 of 8 projects: NLP');
     expect(en.filterStatus(8, 8)).toBe('Showing all 8 projects');
   });
+
+  it('offers the same chat in both languages', () => {
+    const [de, en] = [getMessages('de').chat, getMessages('en').chat];
+    expect(Object.keys(en)).toEqual(Object.keys(de));
+    expect(en.suggestions).toHaveLength(de.suggestions.length);
+    expect(de.charactersLeft(1)).toBe('Noch 1 Zeichen');
+    expect(en.charactersLeft(1)).toBe('1 character left');
+    expect(en.charactersLeft(50)).toBe('50 characters left');
+    expect(en.tooLong(1)).toBe('1 character too many');
+    expect(de.tooLong(3)).toBe('3 Zeichen zu viel');
+  });
 });
